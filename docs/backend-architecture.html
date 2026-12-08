@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrialScribe — Backend Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 2rem 1.5rem 3rem;
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    h1 {
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: #475569;
+      margin-top: 0.25rem;
+    }
+
+    .diagram-frame {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 1rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      overflow-x: auto;
+    }
+
+    svg {
+      width: 100%;
+      min-width: 1040px;
+      display: block;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>TrialScribe — Current Backend Architecture</h1>
+        <p class="subtitle">Backend-only system map (old React UI excluded) · HTTP edge, services, Kafka outbox, storage, and worker pipelines</p>
+      </div>
+    </header>
+
+    <div class="diagram-frame">
+      <svg viewBox="0 0 1240 845">
+        <defs>
+          <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#f1f5f9" stroke-width="1" />
+          </pattern>
+          <marker id="arrow-slate" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#475569" />
+          </marker>
+          <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#0284c7" />
+          </marker>
+          <marker id="arrow-rose" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#e11d48" />
+          </marker>
+          <marker id="arrow-emerald" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#059669" />
+          </marker>
+          <marker id="arrow-violet" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#6d28d9" />
+          </marker>
+          <marker id="arrow-orange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#ea580c" />
+          </marker>
+        </defs>
+
+        <!-- Clean white canvas with subtle engineering grid -->
+        <rect width="100%" height="100%" fill="#ffffff" />
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Main Backend Boundary -->
+        <rect x="190" y="28" width="820" height="740" rx="10" fill="#fafbfc" stroke="#94a3b8" stroke-width="1.25" stroke-dasharray="6,4" />
+        <text x="206" y="47" fill="#334155" font-size="11" font-weight="600">TrialScribe Backend (uv workspace · 5 services · 6 processes)</text>
+
+        <!-- =================================================================
+             CONNECTORS (drawn behind boxes)
+             ================================================================= -->
+
+        <!-- Client -> API Gateway -->
+        <line x1="156" y1="292" x2="210" y2="292" stroke="#0284c7" stroke-width="1.75" marker-end="url(#arrow-blue)" />
+        <rect x="160" y="268" width="44" height="16" rx="3" fill="#ffffff" />
+        <text x="182" y="279" fill="#0284c7" font-size="9" font-weight="600" text-anchor="middle" class="mono">HTTPS</text>
+
+        <!-- Gateway -> Downstream Services (spine x=396) -->
+        <line x1="362" y1="292" x2="396" y2="292" stroke="#059669" stroke-width="1.6" />
+        <line x1="396" y1="104" x2="396" y2="500" stroke="#059669" stroke-width="1.6" />
+        <line x1="396" y1="104" x2="428" y2="104" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-emerald)" />
+        <line x1="396" y1="232" x2="428" y2="232" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-emerald)" />
+        <line x1="396" y1="364" x2="428" y2="364" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-emerald)" />
+        <line x1="396" y1="500" x2="428" y2="500" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-emerald)" />
+
+        <!-- Gateway -> User Service live membership verification -->
+        <path d="M 332 226 L 332 206 L 428 206" fill="none" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrow-rose)" />
+        <rect x="336" y="191" width="82" height="14" rx="2" fill="#fafbfc" />
+        <text x="377" y="201" fill="#be123c" font-size="8.5" font-weight="600" text-anchor="middle">membership check</text>
+
+        <!-- HTTP Services -> PostgreSQL (spine x=664) -->
+        <line x1="640" y1="92" x2="664" y2="92" stroke="#6d28d9" stroke-width="1.4" />
+        <line x1="640" y1="224" x2="664" y2="224" stroke="#6d28d9" stroke-width="1.4" />
+        <line x1="640" y1="356" x2="664" y2="356" stroke="#6d28d9" stroke-width="1.4" />
+        <line x1="640" y1="488" x2="664" y2="488" stroke="#6d28d9" stroke-width="1.4" />
+        <line x1="664" y1="92" x2="664" y2="488" stroke="#6d28d9" stroke-width="1.4" />
+        <line x1="664" y1="148" x2="713" y2="148" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#arrow-violet)" />
+        <rect x="673" y="133" width="28" height="13" rx="2" fill="#fafbfc" />
+        <text x="687" y="142" fill="#6d28d9" font-size="8.5" font-weight="600" text-anchor="middle" class="mono">SQL</text>
+
+        <!-- Auth Service -> Redis -->
+        <path d="M 640 124 L 680 124 L 680 322 L 713 322" fill="none" stroke="#6d28d9" stroke-width="1.3" stroke-dasharray="3,3" marker-end="url(#arrow-violet)" />
+
+        <!-- AI Engine & Worker HTTP API -> Outbox -> Kafka -->
+        <path d="M 430 398 L 412 398 L 412 596 L 428 596" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)" />
+        <rect x="378" y="546" width="54" height="14" rx="2" fill="#fafbfc" />
+        <text x="405" y="556" fill="#c2410c" font-size="8.5" font-weight="600" text-anchor="middle" class="mono">doc.*</text>
+
+        <line x1="535" y1="552" x2="535" y2="578" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)" />
+        <rect x="542" y="556" width="84" height="14" rx="2" fill="#fafbfc" />
+        <text x="584" y="566" fill="#c2410c" font-size="8.5" font-weight="600" text-anchor="middle" class="mono">job.requested</text>
+
+        <!-- Kafka -> Worker Jobs Runtime -->
+        <line x1="535" y1="612" x2="535" y2="638" stroke="#ea580c" stroke-width="1.6" marker-end="url(#arrow-orange)" />
+
+        <!-- Worker Jobs Runtime -> Postgres, Redis, ChromaDB (spine x=695) -->
+        <path d="M 640 674 L 695 674 L 695 224 L 713 224" fill="none" stroke="#6d28d9" stroke-width="1.4" marker-end="url(#arrow-violet)" />
+        <line x1="695" y1="354" x2="713" y2="354" stroke="#6d28d9" stroke-width="1.4" marker-end="url(#arrow-violet)" />
+        <line x1="695" y1="464" x2="713" y2="464" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#arrow-violet)" />
+        <rect x="652" y="447" width="46" height="14" rx="2" fill="#fafbfc" />
+        <text x="675" y="457" fill="#6d28d9" font-size="8.5" font-weight="600" text-anchor="middle">vectors</text>
+
+        <!-- Worker Jobs Runtime -> External Providers (clean bottom channel at y=714) -->
+        <path d="M 640 714 L 1014 714 L 1014 550 L 1040 550" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-slate)" />
+        <line x1="1014" y1="636" x2="1040" y2="636" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-slate)" />
+        <path d="M 1014 714 L 1014 720 L 1040 720" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-slate)" />
+        <rect x="734" y="704" width="240" height="18" rx="3" fill="#fafbfc" />
+        <text x="854" y="716" fill="#334155" font-size="9" font-weight="500" text-anchor="middle">ProviderGateway (timeouts · retries · circuit breaker)</text>
+
+        <!-- =================================================================
+             CLIENT PLACEHOLDER (OUTSIDE LEFT)
+             ================================================================= -->
+        <rect x="24" y="250" width="132" height="84" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,3" />
+        <text x="90" y="275" fill="#0f172a" font-size="11.5" font-weight="600" text-anchor="middle">Client / New UI</text>
+        <text x="90" y="292" fill="#64748b" font-size="9.5" text-anchor="middle">(to be replaced)</text>
+        <text x="90" y="311" fill="#0284c7" font-size="8.5" text-anchor="middle" class="mono">Bearer JWT</text>
+        <text x="90" y="324" fill="#0284c7" font-size="8.5" text-anchor="middle" class="mono">+ X-Organization-ID</text>
+
+        <!-- =================================================================
+             SHARED PACKAGES
+             ================================================================= -->
+        <rect x="212" y="58" width="150" height="106" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.25" />
+        <text x="287" y="78" fill="#0f172a" font-size="10.5" font-weight="600" text-anchor="middle">Shared Packages</text>
+        <text x="287" y="97" fill="#475569" font-size="9" text-anchor="middle" class="mono">trialscribe-database</text>
+        <text x="287" y="114" fill="#475569" font-size="9" text-anchor="middle" class="mono">trialscribe-events</text>
+        <text x="287" y="131" fill="#475569" font-size="9" text-anchor="middle" class="mono">trialscribe-observability</text>
+        <text x="287" y="150" fill="#64748b" font-size="8.5" text-anchor="middle">Alembic · Outbox · /metrics</text>
+
+        <!-- =================================================================
+             COLUMN 1: PUBLIC EDGE / API GATEWAY
+             ================================================================= -->
+        <rect x="204" y="208" width="166" height="162" rx="8" fill="transparent" stroke="#fda4af" stroke-width="1.2" stroke-dasharray="4,3" />
+        <text x="212" y="222" fill="#be123c" font-size="8.5" font-weight="600" class="mono">Public Edge :8000</text>
+
+        <rect x="212" y="230" width="150" height="128" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5" />
+        <text x="287" y="253" fill="#0f172a" font-size="12" font-weight="700" text-anchor="middle">API Gateway</text>
+        <text x="287" y="270" fill="#be123c" font-size="9" text-anchor="middle" class="mono">trialscribe-gateway</text>
+        <text x="287" y="290" fill="#334155" font-size="9.5" text-anchor="middle">Ed25519 JWT verify</text>
+        <text x="287" y="307" fill="#334155" font-size="9.5" text-anchor="middle">Per-IP rate limit · CORS</text>
+        <text x="287" y="324" fill="#334155" font-size="9.5" text-anchor="middle">Strips spoofed headers</text>
+        <text x="287" y="344" fill="#be123c" font-size="8.5" font-weight="600" text-anchor="middle" class="mono">Injects trusted IDs</text>
+
+        <!-- =================================================================
+             COLUMN 2: MICROSERVICES + KAFKA + WORKER RUNTIME
+             ================================================================= -->
+        <!-- Auth Service -->
+        <rect x="430" y="56" width="210" height="96" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5" />
+        <text x="535" y="78" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">Auth Service <tspan class="mono" fill="#be123c">:8001</tspan></text>
+        <text x="535" y="96" fill="#334155" font-size="9" text-anchor="middle" class="mono">/v1/auth/*</text>
+        <text x="535" y="114" fill="#475569" font-size="9.5" text-anchor="middle">Argon2id · Ed25519 JWT (15m)</text>
+        <text x="535" y="131" fill="#475569" font-size="9.5" text-anchor="middle">HttpOnly refresh + CSRF check</text>
+
+        <!-- User Service -->
+        <rect x="430" y="184" width="210" height="96" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+        <text x="535" y="206" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">User Service <tspan class="mono" fill="#047857">:8002</tspan></text>
+        <text x="535" y="224" fill="#334155" font-size="9" text-anchor="middle" class="mono">/v1/organizations*</text>
+        <text x="535" y="242" fill="#475569" font-size="9.5" text-anchor="middle">Owner / Admin / Member RBAC</text>
+        <text x="535" y="259" fill="#475569" font-size="9.5" text-anchor="middle">SHA-256 one-time invite links</text>
+
+        <!-- AI Engine -->
+        <rect x="430" y="312" width="210" height="104" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+        <text x="535" y="334" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">AI Engine <tspan class="mono" fill="#047857">:8003</tspan></text>
+        <text x="535" y="352" fill="#334155" font-size="9" text-anchor="middle" class="mono">/conversations · /documents</text>
+        <text x="535" y="368" fill="#334155" font-size="9" text-anchor="middle" class="mono">/m11-sections · /evidence-chunks</text>
+        <text x="535" y="386" fill="#475569" font-size="9.5" text-anchor="middle">Revision locks · CRUD + Outbox</text>
+        <text x="535" y="403" fill="#047857" font-size="8.5" font-weight="600" text-anchor="middle">Does not call LLMs directly</text>
+
+        <!-- Worker HTTP API -->
+        <rect x="430" y="448" width="210" height="104" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+        <text x="535" y="470" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">Worker HTTP API <tspan class="mono" fill="#047857">:8004</tspan></text>
+        <text x="535" y="488" fill="#334155" font-size="9" text-anchor="middle" class="mono">/jobs · /cancel · /attempts</text>
+        <text x="535" y="504" fill="#334155" font-size="9" text-anchor="middle" class="mono">/readiness · /usage · /exports</text>
+        <text x="535" y="522" fill="#475569" font-size="9.5" text-anchor="middle">Enqueues tickets &amp; serves .docx</text>
+        <text x="535" y="539" fill="#047857" font-size="8.5" font-weight="600" text-anchor="middle">Front desk only (no execution)</text>
+
+        <!-- Kafka Event Bus -->
+        <rect x="430" y="580" width="210" height="32" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5" />
+        <text x="535" y="600" fill="#c2410c" font-size="10" font-weight="700" text-anchor="middle">Apache Kafka 4.3.1 · Event Bus</text>
+
+        <!-- Worker Jobs Runtime -->
+        <rect x="430" y="640" width="210" height="108" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+        <text x="535" y="661" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">Worker Jobs Runtime <tspan class="mono" fill="#047857">:8006</tspan></text>
+        <text x="535" y="678" fill="#334155" font-size="9" text-anchor="middle" class="mono">aiokafka consumer (separate process)</text>
+        <text x="535" y="695" fill="#475569" font-size="9" text-anchor="middle">index · research · generate</text>
+        <text x="535" y="711" fill="#475569" font-size="9" text-anchor="middle">readiness · python-docx export</text>
+        <text x="535" y="728" fill="#475569" font-size="9" text-anchor="middle">FastEmbed (ONNX CPU, 384d)</text>
+        <text x="535" y="741" fill="#047857" font-size="8.5" font-weight="600" text-anchor="middle">All AI / RAG execution lives here</text>
+
+        <!-- =================================================================
+             COLUMN 3: DATA STORES & OBSERVABILITY
+             ================================================================= -->
+        <!-- PostgreSQL -->
+        <rect x="715" y="56" width="270" height="202" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
+        <text x="850" y="78" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">PostgreSQL 18 + pgvector <tspan class="mono" fill="#6d28d9">:5432</tspan></text>
+        <text x="850" y="95" fill="#6d28d9" font-size="9" text-anchor="middle" class="mono">schema: trialscribe (Alembic)</text>
+        <text x="850" y="116" fill="#334155" font-size="9" text-anchor="middle" class="mono">accounts · refresh_sessions</text>
+        <text x="850" y="134" fill="#334155" font-size="9" text-anchor="middle" class="mono">organizations · memberships · invitations</text>
+        <text x="850" y="152" fill="#334155" font-size="9" text-anchor="middle" class="mono">conversations · messages · documents</text>
+        <text x="850" y="170" fill="#334155" font-size="9" text-anchor="middle" class="mono">m11_sections · section_revisions</text>
+        <text x="850" y="188" fill="#334155" font-size="9" text-anchor="middle" class="mono">jobs · evidence_chunks · provider_calls</text>
+        <text x="850" y="206" fill="#334155" font-size="9" text-anchor="middle" class="mono">readiness_checks · protocol_exports</text>
+        <rect x="729" y="220" width="242" height="24" rx="4" fill="#fff7ed" stroke="#fdba74" stroke-width="1" />
+        <text x="850" y="236" fill="#c2410c" font-size="8.5" font-weight="600" text-anchor="middle" class="mono">event_outbox + processed_events</text>
+
+        <!-- Redis -->
+        <rect x="715" y="292" width="270" height="92" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
+        <text x="850" y="315" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">Redis 8.8 <tspan class="mono" fill="#6d28d9">:6379</tspan></text>
+        <text x="850" y="336" fill="#475569" font-size="9.5" text-anchor="middle">• Auth: failed-login rate counters</text>
+        <text x="850" y="354" fill="#475569" font-size="9.5" text-anchor="middle">• Worker: live job % progress pub/sub</text>
+        <text x="850" y="371" fill="#64748b" font-size="8.5" text-anchor="middle">(ephemeral state; Postgres is source of truth)</text>
+
+        <!-- ChromaDB -->
+        <rect x="715" y="418" width="270" height="92" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
+        <text x="850" y="441" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">ChromaDB 1.5.9 <tspan class="mono" fill="#6d28d9">:8005</tspan></text>
+        <text x="850" y="462" fill="#475569" font-size="9.5" text-anchor="middle">• Stores vector + chunk UUID only</text>
+        <text x="850" y="480" fill="#475569" font-size="9.5" text-anchor="middle">• 1 collection per conversation (c&lt;hex&gt;)</text>
+        <text x="850" y="497" fill="#64748b" font-size="8.5" text-anchor="middle">(chunks resolved back from Postgres)</text>
+
+        <!-- Observability -->
+        <rect x="715" y="544" width="270" height="106" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.25" />
+        <text x="850" y="566" fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle">Observability Stack</text>
+        <text x="850" y="586" fill="#475569" font-size="9.5" text-anchor="middle">• Prometheus :9090 (scrapes /metrics)</text>
+        <text x="850" y="604" fill="#475569" font-size="9.5" text-anchor="middle">• Grafana :3000 dashboards</text>
+        <text x="850" y="622" fill="#475569" font-size="9.5" text-anchor="middle">• postgres_exporter · redis_exporter</text>
+        <text x="850" y="639" fill="#64748b" font-size="8.5" text-anchor="middle">Bounded labels only (no PII or tenant IDs)</text>
+
+        <!-- =================================================================
+             EXTERNAL PROVIDERS (OUTSIDE RIGHT)
+             ================================================================= -->
+        <rect x="1042" y="516" width="174" height="68" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.35" stroke-dasharray="5,3" />
+        <text x="1129" y="538" fill="#0f172a" font-size="11" font-weight="600" text-anchor="middle">DeepSeek / Fake</text>
+        <text x="1129" y="555" fill="#475569" font-size="9" text-anchor="middle">Chat &amp; Reasoning</text>
+        <text x="1129" y="571" fill="#64748b" font-size="8.5" text-anchor="middle" class="mono">OpenAI-compatible SDK</text>
+
+        <rect x="1042" y="604" width="174" height="64" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.35" stroke-dasharray="5,3" />
+        <text x="1129" y="626" fill="#0f172a" font-size="11" font-weight="600" text-anchor="middle">PubMed (NCBI)</text>
+        <text x="1129" y="644" fill="#475569" font-size="9" text-anchor="middle">esearch / efetch XML</text>
+        <text x="1129" y="658" fill="#64748b" font-size="8.5" text-anchor="middle">Medical literature</text>
+
+        <rect x="1042" y="688" width="174" height="64" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.35" stroke-dasharray="5,3" />
+        <text x="1129" y="710" fill="#0f172a" font-size="11" font-weight="600" text-anchor="middle">Tavily Search</text>
+        <text x="1129" y="728" fill="#475569" font-size="9" text-anchor="middle">Allow-listed domains</text>
+        <text x="1129" y="742" fill="#64748b" font-size="8.5" text-anchor="middle">Regulatory / clinical web</text>
+
+        <!-- =================================================================
+             LEGEND (BELOW BOUNDARY y=768)
+             ================================================================= -->
+        <text x="190" y="802" fill="#0f172a" font-size="10.5" font-weight="700">Legend:</text>
+
+        <rect x="250" y="792" width="14" height="12" rx="2" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2" />
+        <text x="270" y="802" fill="#334155" font-size="9.5">Edge / Auth</text>
+
+        <rect x="355" y="792" width="14" height="12" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.2" />
+        <text x="375" y="802" fill="#334155" font-size="9.5">Backend Service / Worker</text>
+
+        <rect x="530" y="792" width="14" height="12" rx="2" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.2" />
+        <text x="550" y="802" fill="#334155" font-size="9.5">Database / Index</text>
+
+        <rect x="665" y="792" width="14" height="12" rx="2" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2" />
+        <text x="685" y="802" fill="#334155" font-size="9.5">Kafka / Outbox Bus</text>
+
+        <rect x="815" y="792" width="14" height="12" rx="2" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2" />
+        <text x="835" y="802" fill="#334155" font-size="9.5">External / Replaced Client</text>
+
+        <line x1="250" y1="825" x2="274" y2="825" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4,3" />
+        <text x="282" y="828" fill="#475569" font-size="9">Live Org Membership Check</text>
+
+        <line x1="455" y1="825" x2="479" y2="825" stroke="#ea580c" stroke-width="1.5" />
+        <text x="487" y="828" fill="#475569" font-size="9">Transactional Outbox → Kafka Event Flow</text>
+
+        <line x1="725" y1="825" x2="749" y2="825" stroke="#6d28d9" stroke-width="1.4" />
+        <text x="757" y="828" fill="#475569" font-size="9">Persistence (SQL / Redis / Vector)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
