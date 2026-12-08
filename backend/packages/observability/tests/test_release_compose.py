@@ -6,7 +6,6 @@ RELEASE = REPO_ROOT / "infra" / "release" / "compose.yml"
 LOAD = REPO_ROOT / "infra" / "release" / "load.yml"
 PROMETHEUS_RELEASE = REPO_ROOT / "infra" / "prometheus" / "prometheus.release.yml"
 BACKEND_DOCKERFILE = REPO_ROOT / "backend" / "Dockerfile"
-WEB_DOCKERFILE = REPO_ROOT / "frontend" / "web" / "Dockerfile"
 K6_SCRIPT = REPO_ROOT / "infra" / "k6" / "release.js"
 
 RELEASE_SERVICES = (
@@ -17,7 +16,6 @@ RELEASE_SERVICES = (
     "ai:",
     "worker:",
     "jobs:",
-    "web:",
 )
 RELEASE_TARGETS = (
     "gateway:8000",
@@ -42,7 +40,6 @@ def test_release_overlay_has_migrate_gate_and_loopback_binds() -> None:
         assert service in text
     assert "service_completed_successfully" in text
     assert "127.0.0.1:${GATEWAY_PORT:-8000}:8000" in text
-    assert "127.0.0.1:${RELEASE_WEB_PORT:-8080}:80" in text
     assert "WORKER_CHAT_PROVIDER: fake" in text
     assert "WORKER_EMBEDDING_PROVIDER: fake" in text
     cors_lines = [line for line in text.splitlines() if "CORS" in line]
@@ -57,13 +54,10 @@ def test_prometheus_release_scrapes_docker_dns_not_the_host() -> None:
     assert "host.docker.internal" not in text
 
 
-def test_release_images_pin_uv_nginx_and_node() -> None:
+def test_release_images_pin_uv_and_python() -> None:
     backend = BACKEND_DOCKERFILE.read_text(encoding="utf-8")
-    web = WEB_DOCKERFILE.read_text(encoding="utf-8")
     assert "uv:0.10.7" in backend
     assert "python:3.12.3-slim-bookworm" in backend
-    assert "nginx:1.30.4-alpine" in web
-    assert "node:24.18.0-alpine" in web
 
 
 def test_k6_script_and_image_pin() -> None:

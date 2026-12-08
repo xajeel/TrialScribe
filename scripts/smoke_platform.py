@@ -15,7 +15,6 @@ from typing import TextIO
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BACKEND_ROOT = REPO_ROOT / "backend"
-WEB_ROOT = REPO_ROOT / "frontend" / "web"
 POLL_TIMEOUT_SECONDS = 30.0
 OUTPUT_LINE_LIMIT = 60
 OUTPUT_CHARACTER_LIMIT = 1_000
@@ -291,80 +290,10 @@ def smoke_backend(service: Service) -> None:
         stop_process(child)
 
 
-def run_checked(command: list[str], *, cwd: Path, timeout: float) -> None:
-    child = start_process(command, cwd=cwd)
-    timed_out = False
-    try:
-        try:
-            return_code = child.process.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            return_code = -1
-        if timed_out:
-            raise SmokeFailure(
-                f"{command[0]} timed out\n{failure_output(child)}"
-            )
-        if return_code != 0:
-            raise SmokeFailure(
-                f"{command[0]} exited with status {return_code}\n{failure_output(child)}"
-            )
-    finally:
-        stop_process(child)
-
-
-def wait_for_web(child: CapturedProcess, port: int) -> None:
-    deadline = time.monotonic() + POLL_TIMEOUT_SECONDS
-    last_error = "preview did not answer"
-    while time.monotonic() < deadline:
-        if child.process.poll() is not None:
-            raise SmokeFailure(
-                f"web preview exited before becoming healthy\n{failure_output(child)}"
-            )
-        try:
-            status, body = request(port, "/")
-            if status != 200:
-                raise ProbeFailure(f"web root returned HTTP {status}")
-            if b"TrialScribe" not in body:
-                raise ProbeFailure("web root did not contain TrialScribe")
-            return
-        except ProbeFailure as error:
-            last_error = str(error)
-            time.sleep(0.1)
-
-    raise SmokeFailure(
-        f"web was not healthy within 30 seconds: {last_error}\n{failure_output(child)}"
-    )
-
-
-def smoke_web() -> None:
-    run_checked(["npm", "run", "build"], cwd=WEB_ROOT, timeout=120)
-    port = read_port("WEB_SMOKE_PORT", 4173)
-    child = start_process(
-        [
-            "npm",
-            "run",
-            "preview",
-            "--",
-            "--host",
-            "127.0.0.1",
-            "--port",
-            str(port),
-            "--strictPort",
-        ],
-        cwd=WEB_ROOT,
-    )
-    try:
-        wait_for_web(child, port)
-        print("healthy web")
-    finally:
-        stop_process(child)
-
-
 def main() -> int:
     try:
         for service in SERVICES:
             smoke_backend(service)
-        smoke_web()
     except SmokeFailure as error:
         print(f"smoke failed: {error}", file=sys.stderr)
         return 1

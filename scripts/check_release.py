@@ -30,7 +30,7 @@ K6_SCRIPT = REPO_ROOT / "infra" / "k6" / "release.js"
 K6_RESULTS = REPO_ROOT / "infra" / "k6" / "results"
 LOAD_COMPOSE = "infra/release/load.yml"
 REGISTER_PASSWORD = "a valid research passphrase"
-APP_SERVICES = ("gateway", "auth", "user", "ai", "worker", "jobs", "web")
+APP_SERVICES = ("gateway", "auth", "user", "ai", "worker", "jobs")
 
 
 class ReleaseCheckFailure(RuntimeError):
@@ -212,11 +212,9 @@ def http_request(
 
 def smoke(dotenv: dict[str, str], redactions: tuple[str, ...]) -> None:
     gateway = env_value(dotenv, "GATEWAY_PORT", "8000")
-    web = env_value(dotenv, "RELEASE_WEB_PORT", "8080")
     for url in (
         f"http://127.0.0.1:{gateway}/health/live",
         f"http://127.0.0.1:{gateway}/health/ready",
-        f"http://127.0.0.1:{web}/",
     ):
         http_request("GET", url, redactions=redactions, expected=200)
     print("healthy release smoke")

@@ -8,11 +8,11 @@ usage() {
 Usage: ./scripts.sh <command>
 
 Commands:
-  install  Install frozen backend and React dependencies
+  install  Install frozen backend dependencies
   env      Create .env from .env_example when it does not exist
-  run      Run one service: gateway, auth, user, ai, worker, jobs, or web
-  lint     Run Ruff checks and the React TypeScript check
-  test     Run every backend service test and the React test suite
+  run      Run one service: gateway, auth, user, ai, worker, or jobs
+  lint     Run Ruff checks
+  test     Run every backend service test suite
   smoke    Start and health-check every platform boundary
   infra    Manage local infrastructure: up, check, down, or test
   release  Manage the Compose release: up, down, ps, logs [service...], smoke, backup, restore, restart, load, or test
@@ -90,7 +90,6 @@ ensure_env() {
     GRAFANA_ADMIN_PASSWORD
     POSTGRES_EXPORTER_PORT
     REDIS_EXPORTER_PORT
-    RELEASE_WEB_PORT
     RELEASE_BACKUP_DIR
     GATEWAY_PORT
     K6_VUS
@@ -666,12 +665,9 @@ run_service() {
       ensure_env
       (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package trialscribe-worker python -m trialscribe_worker.runtime.main)
       ;;
-    web)
-      (cd "$repo_root/frontend/web" && npm run dev -- --host 0.0.0.0 --port "${WEB_PORT:-5173}")
-      ;;
     *)
       echo "Unknown service: ${1:-<missing>}" >&2
-      echo "Choose one of: gateway, auth, user, ai, worker, jobs, web" >&2
+      echo "Choose one of: gateway, auth, user, ai, worker, jobs" >&2
       return 1
       ;;
   esac
@@ -680,7 +676,6 @@ run_service() {
 case "${1:-}" in
   install)
     (cd "$repo_root/backend" && uv sync --frozen --all-packages)
-    (cd "$repo_root/frontend/web" && npm ci)
     ;;
   env)
     if [[ -e "$repo_root/.env" ]]; then
@@ -706,7 +701,6 @@ case "${1:-}" in
         services/ai-engine/trialscribe_ai/models/health.py \
         services/ai-engine/tests/test_smoke.py
     )
-    (cd "$repo_root/frontend/web" && npm run lint)
     ;;
   test)
     (
@@ -721,7 +715,6 @@ case "${1:-}" in
         services/ai-engine/tests \
         services/worker-service/tests
     )
-    (cd "$repo_root/frontend/web" && npm test)
     ;;
   smoke)
     ensure_env
