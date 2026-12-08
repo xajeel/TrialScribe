@@ -54,6 +54,7 @@ def gateway_settings_and_token() -> tuple[GatewaySettings, str]:
         auth_jwt_public_key_b64=base64.b64encode(public_key).decode(),
         auth_jwt_issuer="trialscribe-auth",
         auth_jwt_audience="trialscribe-api",
+        redis_url="redis://:test-password@localhost:6379/0",
     )
     now = datetime.now(UTC)
     token = jwt.encode(

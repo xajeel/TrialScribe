@@ -38,6 +38,7 @@ def gateway_settings() -> GatewaySettings:
         auth_jwt_public_key_b64=base64.b64encode(public_key).decode(),
         auth_jwt_issuer="trialscribe-auth",
         auth_jwt_audience="trialscribe-api",
+        redis_url="redis://:test-password@localhost:6379/0",
     )
 
 
@@ -66,6 +67,7 @@ def install_client_factory(
 
 def test_lifespan_owns_one_configured_client(
     monkeypatch: pytest.MonkeyPatch,
+    fake_gateway_redis: Any,
 ) -> None:
     settings = gateway_settings()
     clients = install_client_factory(monkeypatch)
@@ -74,6 +76,7 @@ def test_lifespan_owns_one_configured_client(
     with TestClient(application) as client:
         assert client.get("/health/ready").status_code == 200
         assert application.state.gateway_settings is settings
+        assert application.state.redis is fake_gateway_redis
         assert application.state.http_client is clients[0]
         timeout: httpx.Timeout = clients[0].kwargs["timeout"]
         assert timeout.connect == 2
@@ -83,6 +86,7 @@ def test_lifespan_owns_one_configured_client(
         assert clients[0].kwargs["follow_redirects"] is False
 
     assert clients[0].is_closed is True
+    assert fake_gateway_redis.closed is True
     assert application.state.gateway_ready is False
 
 

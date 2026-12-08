@@ -6,10 +6,15 @@ import base64
 import binascii
 from functools import lru_cache
 from typing import Annotated, Any, Self
+from urllib.parse import urlsplit
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from pydantic import AnyHttpUrl, field_validator, model_validator
+from pydantic import AnyHttpUrl, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+def _secret_value(value: Any) -> str:
+    return value.get_secret_value() if isinstance(value, SecretStr) else str(value)
 
 
 def _decode_public_key(value: Any) -> bytes:
@@ -59,6 +64,7 @@ class GatewaySettings(BaseSettings):
     gateway_rate_limit_auth_requests: int = 20
     gateway_rate_limit_window_seconds: int = 60
     gateway_rate_limit_hmac_secret: str | None = None
+    redis_url: SecretStr
 
     @field_validator("gateway_cors_origins", mode="before")
     @classmethod
@@ -126,6 +132,17 @@ class GatewaySettings(BaseSettings):
             )
         return stripped
 
+    @field_validator("redis_url", mode="before")
+    @classmethod
+    def validate_redis_url(cls, value: Any) -> SecretStr:
+        raw_value = _secret_value(value)
+        parsed = urlsplit(raw_value)
+        if parsed.scheme not in {"redis", "rediss"} or not parsed.hostname:
+            raise ValueError("REDIS_URL must be a valid Redis URL")
+        if parsed.password is None:
+            raise ValueError("REDIS_URL must include authentication")
+        return SecretStr(raw_value)
+
     @model_validator(mode="after")
     def validate_service_urls(self) -> Self:
         for field_name in (
@@ -173,3 +190,8 @@ class GatewaySettings(BaseSettings):
 
         field_name = f"gateway_{service}_service_url"
         return str(getattr(self, field_name)).rstrip("/")
+
+    def redis_connection_url(self) -> str:
+        """Reveal the Redis URL only for client construction."""
+
+        return self.redis_url.get_secret_value()

@@ -42,6 +42,7 @@ def settings_and_key() -> tuple[GatewaySettings, Ed25519PrivateKey]:
         auth_jwt_public_key_b64=base64.b64encode(raw_public_key).decode(),
         auth_jwt_issuer="trialscribe-auth",
         auth_jwt_audience="trialscribe-api",
+        redis_url="redis://:test-password@localhost:6379/0",
     )
     return settings, private_key
 

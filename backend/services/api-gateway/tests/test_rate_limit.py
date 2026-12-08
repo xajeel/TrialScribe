@@ -17,6 +17,7 @@ from trialscribe_gateway.security.rate_limit import GatewayRateLimiter
 from trialscribe_gateway.utils.constant import (
     RATE_LIMIT_FAMILY_API,
     RATE_LIMIT_FAMILY_AUTH,
+    SERVICE_UNAVAILABLE_DETAIL,
     TOO_MANY_REQUESTS_DETAIL,
 )
 
@@ -24,12 +25,28 @@ ORIGIN = "http://localhost:5173"
 HMAC_SECRET = "test-rate-limit-secret"
 
 
-class Clock:
-    def __init__(self, value: float = 0.0) -> None:
-        self.value = value
+class FakeRedis:
+    def __init__(self) -> None:
+        self.counts: dict[str, int] = {}
+        self.ttls: dict[str, int] = {}
+        self.calls: list[tuple[str, int, tuple[Any, ...]]] = []
 
-    def __call__(self) -> float:
-        return self.value
+    async def eval(
+        self,
+        script: str,
+        numkeys: int,
+        *keys_and_args: Any,
+    ) -> list[int]:
+        self.calls.append((script, numkeys, keys_and_args))
+        key = str(keys_and_args[0])
+        window = int(keys_and_args[1])
+        self.counts[key] = self.counts.get(key, 0) + 1
+        self.ttls.setdefault(key, window)
+        return [self.counts[key], self.ttls[key]]
+
+    def expire_window(self) -> None:
+        self.counts.clear()
+        self.ttls.clear()
 
 
 class LifecycleClient:
@@ -75,39 +92,57 @@ def gateway_settings(**overrides: object) -> GatewaySettings:
         "auth_jwt_issuer": "trialscribe-auth",
         "auth_jwt_audience": "trialscribe-api",
         "gateway_rate_limit_hmac_secret": HMAC_SECRET,
+        "redis_url": "redis://:test-password@localhost:6379/0",
     }
     values.update(overrides)
     return GatewaySettings(**values)
 
 
-def test_api_family_denies_the_fourth_request_in_the_window() -> None:
-    clock = Clock()
+@pytest.mark.anyio
+async def test_api_family_denies_the_fourth_request_in_the_window() -> None:
+    backend = FakeRedis()
     limiter = GatewayRateLimiter(
+        backend,
         gateway_settings(gateway_rate_limit_requests=3),
-        monotonic=clock,
     )
 
-    allowed = [limiter.check("127.0.0.1", RATE_LIMIT_FAMILY_API) for _ in range(3)]
-    denied = limiter.check("127.0.0.1", RATE_LIMIT_FAMILY_API)
+    allowed = [await limiter.check("127.0.0.1", RATE_LIMIT_FAMILY_API) for _ in range(3)]
+    denied = await limiter.check("127.0.0.1", RATE_LIMIT_FAMILY_API)
 
     assert all(decision.allowed for decision in allowed)
     assert denied.allowed is False
-    assert denied.retry_after is not None
-    assert denied.retry_after >= 1
+    assert denied.retry_after == 60
+    assert len(backend.calls) == 4
 
 
-def test_auth_family_uses_its_own_limit() -> None:
+@pytest.mark.anyio
+async def test_window_expiry_resets_counter_and_shared_backend_across_instances() -> None:
+    backend = FakeRedis()
+    settings = gateway_settings(gateway_rate_limit_requests=2)
+    gateway_one = GatewayRateLimiter(backend, settings)
+    gateway_two = GatewayRateLimiter(backend, settings)
+
+    assert (await gateway_one.check("127.0.0.1", RATE_LIMIT_FAMILY_API)).allowed is True
+    assert (await gateway_two.check("127.0.0.1", RATE_LIMIT_FAMILY_API)).allowed is True
+    assert (await gateway_one.check("127.0.0.1", RATE_LIMIT_FAMILY_API)).allowed is False
+
+    backend.expire_window()
+    assert (await gateway_two.check("127.0.0.1", RATE_LIMIT_FAMILY_API)).allowed is True
+
+
+@pytest.mark.anyio
+async def test_auth_family_uses_its_own_limit() -> None:
     limiter = GatewayRateLimiter(
+        FakeRedis(),
         gateway_settings(
             gateway_rate_limit_requests=3,
             gateway_rate_limit_auth_requests=1,
         ),
-        monotonic=Clock(),
     )
 
-    assert limiter.check("127.0.0.1", RATE_LIMIT_FAMILY_AUTH).allowed is True
-    assert limiter.check("127.0.0.1", RATE_LIMIT_FAMILY_AUTH).allowed is False
-    assert limiter.check("127.0.0.1", RATE_LIMIT_FAMILY_API).allowed is True
+    assert (await limiter.check("127.0.0.1", RATE_LIMIT_FAMILY_AUTH)).allowed is True
+    assert (await limiter.check("127.0.0.1", RATE_LIMIT_FAMILY_AUTH)).allowed is False
+    assert (await limiter.check("127.0.0.1", RATE_LIMIT_FAMILY_API)).allowed is True
 
 
 def test_health_metrics_and_options_are_not_rate_limited(
@@ -158,6 +193,22 @@ def test_auth_login_returns_safe_429_without_hmac_digest(
     assert limited.headers["retry-after"].isdigit()
     assert digest not in limited.text
     assert "trialscribe:gateway:rl:" not in limited.text
+
+
+def test_redis_failure_fails_closed_with_safe_503(
+    monkeypatch: pytest.MonkeyPatch,
+    fake_gateway_redis: Any,
+) -> None:
+    install_ok_upstream(monkeypatch)
+    fake_gateway_redis.fail = True
+    application = app_module.create_app(gateway_settings())
+
+    with TestClient(application) as client:
+        response = client.post("/v1/auth/login")
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": SERVICE_UNAVAILABLE_DETAIL}
+    assert "secret" not in response.text
 
 
 def test_zero_rate_limit_is_rejected() -> None:

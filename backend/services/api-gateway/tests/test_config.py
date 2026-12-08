@@ -31,6 +31,7 @@ def valid_values() -> dict[str, object]:
         "auth_jwt_public_key_b64": public_key_b64(),
         "auth_jwt_issuer": "trialscribe-auth",
         "auth_jwt_audience": "trialscribe-api",
+        "redis_url": "redis://:test-password@localhost:6379/0",
     }
 
 
@@ -84,6 +85,8 @@ def test_uv_env_file_cors_representation_is_accepted(
         ("gateway_rate_limit_auth_requests", -1),
         ("gateway_rate_limit_window_seconds", 0),
         ("gateway_rate_limit_hmac_secret", "short"),
+        ("redis_url", "http://localhost:6379/0"),
+        ("redis_url", "redis://localhost:6379/0"),
     ],
 )
 def test_invalid_public_contract_values_are_rejected(

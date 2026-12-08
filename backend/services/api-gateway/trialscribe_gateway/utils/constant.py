@@ -68,8 +68,15 @@ RATE_LIMIT_FAMILY_API = "api"
 RATE_LIMIT_EXEMPT_PATHS = frozenset(
     {"/health/live", "/health/ready", "/metrics"}
 )
-RATE_LIMIT_MAX_KEYS = 10_000
 RATE_LIMIT_HMAC_MIN_LENGTH = 16
+FIXED_WINDOW_SCRIPT = """
+local count = redis.call('INCR', KEYS[1])
+if count == 1 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+end
+local ttl = redis.call('TTL', KEYS[1])
+return {count, ttl}
+"""
 
 HOP_BY_HOP_HEADERS = frozenset(
     {

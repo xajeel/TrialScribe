@@ -10,6 +10,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from redis.asyncio import Redis
 
 from trialscribe_observability.http import instrument_app
 
@@ -68,14 +69,17 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
             pool=runtime_settings.gateway_upstream_pool_timeout_seconds,
         )
         client = httpx.AsyncClient(timeout=timeout, follow_redirects=False)
+        redis = Redis.from_url(runtime_settings.redis_connection_url())
         application.state.gateway_settings = runtime_settings
-        application.state.rate_limiter = GatewayRateLimiter(runtime_settings)
+        application.state.redis = redis
+        application.state.rate_limiter = GatewayRateLimiter(redis, runtime_settings)
         application.state.http_client = client
         application.state.gateway_ready = True
         try:
             yield
         finally:
             application.state.gateway_ready = False
+            await redis.aclose()
             await client.aclose()
 
     application = FastAPI(
@@ -111,7 +115,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
         )
         return response
 
-    def _rate_limit(request: Request) -> Response | None:
+    async def _rate_limit(request: Request) -> Response | None:
         if request.method == "OPTIONS" or request.url.path in RATE_LIMIT_EXEMPT_PATHS:
             return None
         limiter = getattr(request.app.state, "rate_limiter", None)
@@ -124,7 +128,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
         )
         host = request.client.host if request.client is not None else "unknown"
         try:
-            decision = limiter.check(host, family)
+            decision = await limiter.check(host, family)
         except Exception:
             return JSONResponse(
                 status_code=503,
@@ -145,7 +149,7 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
         request.state.request_id = _request_id(request.headers.get(REQUEST_ID_HEADER))
-        limited = _rate_limit(request)
+        limited = await _rate_limit(request)
         if limited is not None:
             return _finalize(request, limited)
         response = await call_next(request)
@@ -218,6 +222,17 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     async def readiness(request: Request) -> HealthResponse:
         if not getattr(request.app.state, "gateway_ready", False):
             raise HTTPException(status_code=503, detail=SERVICE_UNAVAILABLE_DETAIL)
+        redis = getattr(request.app.state, "redis", None)
+        try:
+            if redis is None or not await redis.ping():
+                raise HTTPException(status_code=503, detail=SERVICE_UNAVAILABLE_DETAIL)
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(
+                status_code=503,
+                detail=SERVICE_UNAVAILABLE_DETAIL,
+            ) from None
         return HealthResponse(
             status=READINESS_STATUS,
             service=SERVICE_NAME,

@@ -148,6 +148,11 @@
         <!-- Auth Service -> Redis -->
         <path d="M 640 124 L 680 124 L 680 322 L 713 322" fill="none" stroke="#6d28d9" stroke-width="1.3" stroke-dasharray="3,3" marker-end="url(#arrow-violet)" />
 
+        <!-- API Gateway -> Redis (rate limiting) -->
+        <path d="M 362 298 L 713 298" fill="none" stroke="#6d28d9" stroke-width="1.3" stroke-dasharray="3,3" marker-end="url(#arrow-violet)" />
+        <rect x="498" y="289" width="74" height="14" rx="2" fill="#fafbfc" />
+        <text x="535" y="299" fill="#6d28d9" font-size="8.5" font-weight="600" text-anchor="middle">rate limits</text>
+
         <!-- AI Engine & Worker HTTP API -> Outbox -> Kafka -->
         <path d="M 430 398 L 412 398 L 412 596 L 428 596" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)" />
         <rect x="378" y="546" width="54" height="14" rx="2" fill="#fafbfc" />
@@ -270,11 +275,12 @@
         <text x="850" y="236" fill="#c2410c" font-size="8.5" font-weight="600" text-anchor="middle" class="mono">event_outbox + processed_events</text>
 
         <!-- Redis -->
-        <rect x="715" y="292" width="270" height="92" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
-        <text x="850" y="315" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">Redis 8.8 <tspan class="mono" fill="#6d28d9">:6379</tspan></text>
-        <text x="850" y="336" fill="#475569" font-size="9.5" text-anchor="middle">• Auth: failed-login rate counters</text>
-        <text x="850" y="354" fill="#475569" font-size="9.5" text-anchor="middle">• Worker: live job % progress pub/sub</text>
-        <text x="850" y="371" fill="#64748b" font-size="8.5" text-anchor="middle">(ephemeral state; Postgres is source of truth)</text>
+        <rect x="715" y="292" width="270" height="96" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
+        <text x="850" y="313" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">Redis 8.8 <tspan class="mono" fill="#6d28d9">:6379</tspan></text>
+        <text x="850" y="332" fill="#475569" font-size="9.5" text-anchor="middle">• Gateway: IP rate-limit counters</text>
+        <text x="850" y="348" fill="#475569" font-size="9.5" text-anchor="middle">• Auth: failed-login rate counters</text>
+        <text x="850" y="364" fill="#475569" font-size="9.5" text-anchor="middle">• Worker: live job % progress pub/sub</text>
+        <text x="850" y="380" fill="#64748b" font-size="8.5" text-anchor="middle">(ephemeral state; Postgres is source of truth)</text>
 
         <!-- ChromaDB -->
         <rect x="715" y="418" width="270" height="92" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
