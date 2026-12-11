@@ -3,10 +3,10 @@ from collections.abc import Callable
 
 import httpx
 
-from trialscribe_worker.retrieval.pubmed import PubMedClient
-from trialscribe_worker.retrieval.tavily import TavilyClient
-from trialscribe_worker.utils.constant import NCBI_EFETCH_URL, NCBI_ESEARCH_URL, TAVILY_SEARCH_URL
-from trialscribe_worker.utils.exceptions import ResearchSourceError
+from worker_service.retrieval.pubmed import PubMedClient
+from worker_service.retrieval.tavily import TavilyClient
+from worker_service.utils.constant import NCBI_EFETCH_URL, NCBI_ESEARCH_URL, TAVILY_SEARCH_URL
+from worker_service.utils.exceptions import ResearchSourceError
 
 PMID = "12345678"
 PUBMED_SEARCH = {

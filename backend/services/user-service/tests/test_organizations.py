@@ -3,10 +3,10 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from trialscribe_user.models.membership import Membership, MembershipRole
-from trialscribe_user.models.organization import Organization
-from trialscribe_user.services.authorization import PermissionDeniedError
-from trialscribe_user.services.organizations import (
+from user_service.models.membership import Membership, MembershipRole
+from user_service.models.organization import Organization
+from user_service.services.authorization import PermissionDeniedError
+from user_service.services.organizations import (
     InvalidOrganizationInput,
     MembershipConflictError,
     OrganizationService,

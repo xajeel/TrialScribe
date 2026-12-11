@@ -2,8 +2,8 @@ import asyncio
 
 import pytest
 
-from trialscribe_worker.config import WorkerSettings
-from trialscribe_worker.runtime.supervisor import ConsumerSupervisor
+from worker_service.config import WorkerSettings
+from worker_service.runtime.supervisor import ConsumerSupervisor
 
 BASE_SECONDS = 1.0
 CAP_SECONDS = 8.0

@@ -6,12 +6,12 @@ from uuid import UUID
 
 import pytest
 
-from trialscribe_worker.pipelines.generate_sections import (
+from worker_service.pipelines.generate_sections import (
     generate_sections_pipeline,
     parse_generate_request,
     parse_rewrite_request,
 )
-from trialscribe_worker.utils.constant import (
+from worker_service.utils.constant import (
     GENERATE_EXPECTED_REVISIONS_PARAMETER,
     GENERATE_MODE_PARAMETER,
     GENERATE_MODE_REWRITE,
@@ -24,7 +24,7 @@ from trialscribe_worker.utils.constant import (
     REWRITE_SELECTION_START_PARAMETER,
     REWRITE_USE_SOURCES_PARAMETER,
 )
-from trialscribe_worker.utils.exceptions import (
+from worker_service.utils.exceptions import (
     GenerateSectionError,
     InvalidJobInputError,
     JobCancelledError,

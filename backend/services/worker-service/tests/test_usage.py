@@ -2,12 +2,12 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from trialscribe_worker.models.job import Job
-from trialscribe_worker.providers.model_catalog import cost_micros
-from trialscribe_worker.repositories.provider_calls import ProviderCallListRecord
-from trialscribe_worker.services.usage import build_usage_view
-from trialscribe_worker.utils.constant import PRICING_VERSION_DEFAULT
-from trialscribe_worker.utils.enum import JobKind, JobStatus, ProviderOperation, ProviderOutcome
+from worker_service.models.job import Job
+from worker_service.providers.model_catalog import cost_micros
+from worker_service.repositories.provider_calls import ProviderCallListRecord
+from worker_service.services.usage import build_usage_view
+from worker_service.utils.constant import PRICING_VERSION_DEFAULT
+from worker_service.utils.enum import JobKind, JobStatus, ProviderOperation, ProviderOutcome
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000501")
 ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000502")

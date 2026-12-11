@@ -16,47 +16,47 @@ import pytest
 from redis.asyncio import Redis
 from sqlalchemy import text
 
-from trialscribe_db.config import DatabaseSettings
-from trialscribe_db.runtime import DatabaseRuntime, create_database_runtime
-from trialscribe_events.config import EventBusSettings
-from trialscribe_events.consumer import EventConsumer
-from trialscribe_events.contracts.document import register_document_events
-from trialscribe_events.contracts.job import register_job_events
-from trialscribe_events.outbox_relay import OutboxRelay
-from trialscribe_events.publisher import EventPublisher, create_event_publisher
-from trialscribe_events.registry import EventRegistry
-from trialscribe_events.repositories.outbox import OutboxRepository
-from trialscribe_events.topics import ensure_topics
-from trialscribe_events.utils.constant import (
+from app_db.config import DatabaseSettings
+from app_db.runtime import DatabaseRuntime, create_database_runtime
+from app_events.config import EventBusSettings
+from app_events.consumer import EventConsumer
+from app_events.contracts.document import register_document_events
+from app_events.contracts.job import register_job_events
+from app_events.outbox_relay import OutboxRelay
+from app_events.publisher import EventPublisher, create_event_publisher
+from app_events.registry import EventRegistry
+from app_events.repositories.outbox import OutboxRepository
+from app_events.topics import ensure_topics
+from app_events.utils.constant import (
     JOB_EVENT_VERSION,
     JOB_REQUESTED_EVENT_TYPE,
 )
 
-from trialscribe_worker.config import WorkerRedisSettings, WorkerSettings
-from trialscribe_worker.pipelines.generate_sections import run_generate_sections_job
-from trialscribe_worker.pipelines.index_document import run_index_document_job
-from trialscribe_worker.pipelines.provider_probe import PROBE_CHAT_MESSAGE, provider_probe_pipeline
-from trialscribe_worker.pipelines.research_web import run_research_web_job
-from trialscribe_worker.pipelines.export_protocol import run_export_protocol_job
-from trialscribe_worker.pipelines.validate_readiness import run_validate_readiness_job
-from trialscribe_worker.providers.fake import (
+from worker_service.config import WorkerRedisSettings, WorkerSettings
+from worker_service.pipelines.generate_sections import run_generate_sections_job
+from worker_service.pipelines.index_document import run_index_document_job
+from worker_service.pipelines.provider_probe import PROBE_CHAT_MESSAGE, provider_probe_pipeline
+from worker_service.pipelines.research_web import run_research_web_job
+from worker_service.pipelines.export_protocol import run_export_protocol_job
+from worker_service.pipelines.validate_readiness import run_validate_readiness_job
+from worker_service.providers.fake import (
     FakeChatProvider,
     FakeEmbeddingProvider,
     FakeFault,
     fake_vector_for,
 )
-from trialscribe_worker.providers.gateway import ProviderGateway
-from trialscribe_worker.providers.types import ChatMessage, ChatRequest
-from trialscribe_worker.repositories.evidence_chunks import EvidenceChunkRepository
-from trialscribe_worker.repositories.job_progress import JobProgressStore
-from trialscribe_worker.repositories.jobs import JobRepository
-from trialscribe_worker.repositories.provider_calls import PostgresUsageRecorder
-from trialscribe_worker.retrieval.chroma_index import ChromaIndex, EvidenceIndex
-from trialscribe_worker.schemas.job import JobCreateRequest
-from trialscribe_worker.services.job_runner import JobContext, JobRunner
-from trialscribe_worker.services.jobs import JobService
-from trialscribe_worker.utils.enum import JobKind, JobStatus, ProviderOutcome
-from trialscribe_worker.utils.exceptions import (
+from worker_service.providers.gateway import ProviderGateway
+from worker_service.providers.types import ChatMessage, ChatRequest
+from worker_service.repositories.evidence_chunks import EvidenceChunkRepository
+from worker_service.repositories.job_progress import JobProgressStore
+from worker_service.repositories.jobs import JobRepository
+from worker_service.repositories.provider_calls import PostgresUsageRecorder
+from worker_service.retrieval.chroma_index import ChromaIndex, EvidenceIndex
+from worker_service.schemas.job import JobCreateRequest
+from worker_service.services.job_runner import JobContext, JobRunner
+from worker_service.services.jobs import JobService
+from worker_service.utils.enum import JobKind, JobStatus, ProviderOutcome
+from worker_service.utils.exceptions import (
     JobAttemptFailedError,
     ProviderCircuitOpenError,
     ProviderTimeoutError,
@@ -65,7 +65,7 @@ from trialscribe_worker.utils.exceptions import (
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        os.getenv("TRIALSCRIBE_AI_RUNTIME_INTEGRATION") != "1",
+        os.getenv("APP_AI_RUNTIME_INTEGRATION") != "1",
         reason="requires the isolated PostgreSQL, Redis, Kafka, and Chroma test project",
     ),
 ]
@@ -81,7 +81,7 @@ def run_identifier() -> str:
 def event_settings(identifier: str, **overrides: Any) -> EventBusSettings:
     values: dict[str, Any] = {
         "bootstrap_servers": os.environ["EVENTS_BOOTSTRAP_SERVERS"],
-        "topic_prefix": f"trialscribe-ai-runtime-{identifier}",
+        "topic_prefix": f"app-ai-runtime-{identifier}",
         "client_id": f"ai-runtime-it-{identifier}",
         "consumer_group": f"ai-runtime-it-{identifier}",
         "topic_partitions": 1,
@@ -106,18 +106,18 @@ async def seed_tenant(runtime: DatabaseRuntime) -> Tenant:
     async with runtime.transaction() as session:
         await session.execute(
             text(
-                "INSERT INTO trialscribe.accounts (id, email, password_hash) "
+                "INSERT INTO app.accounts (id, email, password_hash) "
                 "VALUES (:id, :email, 'x')"
             ),
             {"id": tenant.account_id, "email": f"{tenant.account_id}@example.test"},
         )
         await session.execute(
-            text("INSERT INTO trialscribe.organizations (id, name) VALUES (:id, :name)"),
+            text("INSERT INTO app.organizations (id, name) VALUES (:id, :name)"),
             {"id": tenant.organization_id, "name": f"org-{tenant.organization_id.hex[:8]}"},
         )
         await session.execute(
             text(
-                "INSERT INTO trialscribe.conversations "
+                "INSERT INTO app.conversations "
                 "(id, organization_id, owner_account_id, title) "
                 "VALUES (:id, :organization_id, :account_id, 'integration')"
             ),
@@ -162,7 +162,7 @@ def compose_command(*arguments: str) -> list[str]:
         "-p",
         os.environ["COMPOSE_PROJECT_NAME"],
     ]
-    for compose_file in os.environ["TRIALSCRIBE_COMPOSE_FILES"].split(","):
+    for compose_file in os.environ["APP_COMPOSE_FILES"].split(","):
         command.extend(("-f", compose_file))
     command.extend(("--profile", "infrastructure", *arguments))
     return command
@@ -393,7 +393,7 @@ class Backbone:
                 await session.execute(
                     text(
                         "SELECT status, attempt, progress, error_code FROM "
-                        "trialscribe.jobs WHERE id = :id"
+                        "app.jobs WHERE id = :id"
                     ),
                     {"id": job_id},
                 )
@@ -407,7 +407,7 @@ class Backbone:
                     text(
                         "SELECT operation, model, input_tokens, output_tokens, "
                         "cost_micros, outcome, idempotency_key, organization_id, "
-                        "conversation_id FROM trialscribe.provider_calls "
+                        "conversation_id FROM app.provider_calls "
                         "WHERE job_id = :job_id ORDER BY created_at, id"
                     ),
                     {"job_id": job_id},
@@ -420,7 +420,7 @@ class Backbone:
             rows = (
                 await session.execute(
                     text(
-                        "SELECT id FROM trialscribe.evidence_chunks "
+                        "SELECT id FROM app.evidence_chunks "
                         "WHERE organization_id = :organization_id "
                         "AND conversation_id = :conversation_id"
                     ),
@@ -563,7 +563,7 @@ async def a_slow_complete_times_out_and_is_metered(runtime: DatabaseRuntime, ten
     async with runtime.transaction() as session:
         outcome = await session.scalar(
             text(
-                "SELECT outcome FROM trialscribe.provider_calls "
+                "SELECT outcome FROM app.provider_calls "
                 "WHERE idempotency_key = :key"
             ),
             {"key": key},
@@ -651,7 +651,7 @@ async def a_duplicated_delivery_writes_one_chat_row(
     async with backbone.runtime.transaction() as session:
         count = await session.scalar(
             text(
-                "SELECT count(*) FROM trialscribe.provider_calls "
+                "SELECT count(*) FROM app.provider_calls "
                 "WHERE idempotency_key = :key AND outcome = 'succeeded'"
             ),
             {"key": f"{job_id}:1:chat:0"},

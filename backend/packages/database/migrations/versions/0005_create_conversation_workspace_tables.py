@@ -51,13 +51,13 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["organization_id"],
-            ["trialscribe.organizations.id"],
+            ["app.organizations.id"],
             name=op.f("fk_conversations_organization_id_organizations"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["owner_account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_conversations_owner_account_id_accounts"),
             ondelete="CASCADE",
         ),
@@ -67,13 +67,13 @@ def upgrade() -> None:
             "organization_id",
             name=op.f("uq_conversations_id_organization_id"),
         ),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_conversations_organization_archive_activity",
         "conversations",
         ["organization_id", "archived_at", "last_activity_at", "id"],
-        schema="trialscribe",
+        schema="app",
     )
 
     op.create_table(
@@ -85,15 +85,15 @@ def upgrade() -> None:
         sa.Column("account_id", sa.Uuid(), nullable=False),
         sa.ForeignKeyConstraint(
             ["conversation_id", "organization_id"],
-            ["trialscribe.conversations.id", "trialscribe.conversations.organization_id"],
+            ["app.conversations.id", "app.conversations.organization_id"],
             name=op.f("fk_conversation_access_conversation_organization"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["organization_id", "account_id"],
             [
-                "trialscribe.organization_memberships.organization_id",
-                "trialscribe.organization_memberships.account_id",
+                "app.organization_memberships.organization_id",
+                "app.organization_memberships.account_id",
             ],
             name=op.f("fk_conversation_access_organization_membership"),
             ondelete="CASCADE",
@@ -104,13 +104,13 @@ def upgrade() -> None:
             "account_id",
             name=op.f("uq_conversation_access_conversation_id_account_id"),
         ),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_conversation_access_organization_account",
         "conversation_access",
         ["organization_id", "account_id", "conversation_id"],
-        schema="trialscribe",
+        schema="app",
     )
 
     op.create_table(
@@ -137,13 +137,13 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["conversation_id", "organization_id"],
-            ["trialscribe.conversations.id", "trialscribe.conversations.organization_id"],
+            ["app.conversations.id", "app.conversations.organization_id"],
             name=op.f("fk_conversation_messages_conversation_organization"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["author_account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_conversation_messages_author_account_id_accounts"),
             ondelete="SET NULL",
         ),
@@ -153,13 +153,13 @@ def upgrade() -> None:
             "sequence",
             name=op.f("uq_conversation_messages_conversation_id_sequence"),
         ),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_conversation_messages_organization_conversation_sequence",
         "conversation_messages",
         ["organization_id", "conversation_id", "sequence"],
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -167,18 +167,18 @@ def downgrade() -> None:
     op.drop_index(
         "ix_conversation_messages_organization_conversation_sequence",
         table_name="conversation_messages",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("conversation_messages", schema="trialscribe")
+    op.drop_table("conversation_messages", schema="app")
     op.drop_index(
         "ix_conversation_access_organization_account",
         table_name="conversation_access",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("conversation_access", schema="trialscribe")
+    op.drop_table("conversation_access", schema="app")
     op.drop_index(
         "ix_conversations_organization_archive_activity",
         table_name="conversations",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("conversations", schema="trialscribe")
+    op.drop_table("conversations", schema="app")

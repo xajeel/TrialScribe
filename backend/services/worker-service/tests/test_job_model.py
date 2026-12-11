@@ -2,9 +2,9 @@ from pathlib import Path
 
 from sqlalchemy import CheckConstraint
 
-from trialscribe_worker.models.job import Job
-from trialscribe_worker.utils.constant import JOB_ORGANIZATION_STATUS_INDEX
-from trialscribe_worker.utils.enum import (
+from worker_service.models.job import Job
+from worker_service.utils.constant import JOB_ORGANIZATION_STATUS_INDEX
+from worker_service.utils.enum import (
     CLAIMABLE_JOB_STATUSES,
     TERMINAL_JOB_STATUSES,
     JobErrorCode,
@@ -21,7 +21,7 @@ def check_constraint(name: str) -> str:
 
 def test_jobs_table_is_registered_in_the_application_schema() -> None:
     assert Job.__tablename__ == "jobs"
-    assert Job.__table__.schema == "trialscribe"
+    assert Job.__table__.schema == "app"
     assert [column.name for column in Job.__table__.primary_key] == ["id"]
 
 
@@ -81,7 +81,7 @@ def test_the_migration_keeps_a_job_inside_its_own_organization() -> None:
 
     assert "fk_jobs_conversation_organization" in source
     assert '["conversation_id", "organization_id"]' in source
-    assert "trialscribe.conversations.organization_id" in source
+    assert "app.conversations.organization_id" in source
     assert "fk_jobs_organization_id_organizations" in source
     assert "fk_jobs_requested_by_account_id_accounts" in source
 

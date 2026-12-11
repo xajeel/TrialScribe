@@ -8,15 +8,15 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from trialscribe_worker.config import WorkerSettings
-from trialscribe_worker.models.m11_section_record import M11SectionRecord
-from trialscribe_worker.pipelines.generate_sections import generate_sections_pipeline
-from trialscribe_worker.providers.fake import FakeEmbeddingProvider, fake_vector_for
-from trialscribe_worker.providers.gateway import MemoryUsageRecorder, ProviderGateway
-from trialscribe_worker.providers.types import ChatRequest, ChatResult
-from trialscribe_worker.retrieval.chroma_index import ChromaIndex, EvidenceIndex
-from trialscribe_worker.services.job_runner import JobContext
-from trialscribe_worker.utils.constant import (
+from worker_service.config import WorkerSettings
+from worker_service.models.m11_section_record import M11SectionRecord
+from worker_service.pipelines.generate_sections import generate_sections_pipeline
+from worker_service.providers.fake import FakeEmbeddingProvider, fake_vector_for
+from worker_service.providers.gateway import MemoryUsageRecorder, ProviderGateway
+from worker_service.providers.types import ChatRequest, ChatResult
+from worker_service.retrieval.chroma_index import ChromaIndex, EvidenceIndex
+from worker_service.services.job_runner import JobContext
+from worker_service.utils.constant import (
     DEFAULT_EMBEDDING_DIMENSIONS,
     DEFAULT_EMBEDDING_MODEL,
     EVIDENCE_SOURCE_TRIAL_DATA,
@@ -25,8 +25,8 @@ from trialscribe_worker.utils.constant import (
     M11_SECTION_DONE_STATUS,
     M11_SECTION_DRAFT_STATUS,
 )
-from trialscribe_worker.utils.enum import JobKind
-from trialscribe_worker.utils.exceptions import (
+from worker_service.utils.enum import JobKind
+from worker_service.utils.exceptions import (
     GenerateSectionError,
     ProviderUnavailableError,
 )

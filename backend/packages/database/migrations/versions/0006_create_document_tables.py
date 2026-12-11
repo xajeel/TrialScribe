@@ -63,24 +63,24 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["conversation_id", "organization_id"],
-            ["trialscribe.conversations.id", "trialscribe.conversations.organization_id"],
+            ["app.conversations.id", "app.conversations.organization_id"],
             name=op.f("fk_documents_conversation_organization"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["uploaded_by_account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_documents_uploaded_by_account_id_accounts"),
             ondelete="SET NULL",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_documents")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_documents_organization_conversation_created",
         "documents",
         ["organization_id", "conversation_id", "created_at", "id"],
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -88,6 +88,6 @@ def downgrade() -> None:
     op.drop_index(
         "ix_documents_organization_conversation_created",
         table_name="documents",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("documents", schema="trialscribe")
+    op.drop_table("documents", schema="app")

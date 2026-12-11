@@ -9,22 +9,22 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import text
 
-from trialscribe_worker.providers.fake import fake_vector_for
-from trialscribe_worker.repositories.evidence_chunks import EvidenceChunkRepository
-from trialscribe_worker.retrieval.chroma_index import EvidenceIndex
-from trialscribe_worker.retrieval.research_types import ResearchHit
-from trialscribe_worker.retrieval.retriever import ConversationRetriever
-from trialscribe_worker.retrieval.web_allowlist import source_identity_for
-from trialscribe_worker.schemas.job import JobCreateRequest
-from trialscribe_worker.utils.constant import (
+from worker_service.providers.fake import fake_vector_for
+from worker_service.repositories.evidence_chunks import EvidenceChunkRepository
+from worker_service.retrieval.chroma_index import EvidenceIndex
+from worker_service.retrieval.research_types import ResearchHit
+from worker_service.retrieval.retriever import ConversationRetriever
+from worker_service.retrieval.web_allowlist import source_identity_for
+from worker_service.schemas.job import JobCreateRequest
+from worker_service.utils.constant import (
     DEFAULT_EMBEDDING_DIMENSIONS,
     DEFAULT_EMBEDDING_MODEL,
     EVIDENCE_SOURCE_RESEARCH_DOCUMENT,
     EVIDENCE_SOURCE_WEB,
     RESEARCH_QUERY_PARAMETER,
 )
-from trialscribe_worker.utils.enum import JobKind, JobStatus
-from trialscribe_worker.utils.exceptions import JobAttemptFailedError, ResearchSourceError
+from worker_service.utils.enum import JobKind, JobStatus
+from worker_service.utils.exceptions import JobAttemptFailedError, ResearchSourceError
 
 _HELPERS = importlib.util.spec_from_file_location(
     "web_research_runtime_helpers",
@@ -40,7 +40,7 @@ with_backbone = _runtime.with_backbone
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        os.getenv("TRIALSCRIBE_AI_RUNTIME_INTEGRATION") != "1",
+        os.getenv("APP_AI_RUNTIME_INTEGRATION") != "1",
         reason="requires the isolated PostgreSQL, Redis, Kafka, and Chroma test project",
     ),
 ]
@@ -143,7 +143,7 @@ async def identity_count(
         value = (
             await session.execute(
                 text(
-                    "SELECT count(*) FROM trialscribe.evidence_chunks "
+                    "SELECT count(*) FROM app.evidence_chunks "
                     "WHERE organization_id = :organization_id "
                     "AND conversation_id = :conversation_id "
                     "AND source_identity = :source_identity"

@@ -2,12 +2,12 @@ from pathlib import Path
 
 from sqlalchemy import CheckConstraint
 
-from trialscribe_worker.models.provider_call import ProviderCall
-from trialscribe_worker.utils.constant import (
+from worker_service.models.provider_call import ProviderCall
+from worker_service.utils.constant import (
     PROVIDER_CALL_ORGANIZATION_JOB_INDEX,
     PROVIDER_CALL_SUCCEEDED_IDEMPOTENCY_INDEX,
 )
-from trialscribe_worker.utils.enum import ProviderOperation, ProviderOutcome
+from worker_service.utils.enum import ProviderOperation, ProviderOutcome
 
 
 def check_constraint(name: str) -> str:
@@ -19,7 +19,7 @@ def check_constraint(name: str) -> str:
 
 def test_provider_calls_table_is_registered() -> None:
     assert ProviderCall.__tablename__ == "provider_calls"
-    assert ProviderCall.__table__.schema == "trialscribe"
+    assert ProviderCall.__table__.schema == "app"
     assert [column.name for column in ProviderCall.__table__.primary_key] == ["id"]
 
 

@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from trialscribe_ai.api.app import app
+from ai_engine.api.app import app
 
 ATTACKER_ORIGIN = "https://attacker.example.com"
 client = TestClient(app)

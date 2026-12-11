@@ -8,13 +8,13 @@ from aiokafka.errors import TopicAlreadyExistsError
 from prometheus_client import REGISTRY, generate_latest
 from pydantic import BaseModel
 
-from trialscribe_events.config import EventBusSettings
-from trialscribe_events.publisher import EventPublisher, create_event_publisher
-from trialscribe_events.registry import EventRegistry
-from trialscribe_events.topics import ensure_topics
-from trialscribe_events.utils.constant import DEAD_LETTER_REASON_HEADER
-from trialscribe_events.utils.enum import DeadLetterReason
-from trialscribe_events.utils.exceptions import EventError, EventPublishError
+from app_events.config import EventBusSettings
+from app_events.publisher import EventPublisher, create_event_publisher
+from app_events.registry import EventRegistry
+from app_events.topics import ensure_topics
+from app_events.utils.constant import DEAD_LETTER_REASON_HEADER
+from app_events.utils.enum import DeadLetterReason
+from app_events.utils.exceptions import EventError, EventPublishError
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000002")
 CORRELATION_ID = UUID("00000000-0000-4000-8000-000000000003")
@@ -24,7 +24,7 @@ OCCURRED_AT = datetime(2026, 8, 8, 12, 30, 0, tzinfo=UTC)
 def _published(result: str) -> float:
     return (
         REGISTRY.get_sample_value(
-            "trialscribe_events_published_total",
+            "app_events_published_total",
             {"result": result},
         )
         or 0.0
@@ -142,9 +142,9 @@ def test_publish_sends_to_the_registered_topic_with_subject_key_and_headers() ->
 
     assert len(producer.sent) == 1
     record = producer.sent[0]
-    assert record.topic == "trialscribe.job.v1"
+    assert record.topic == "app.job.v1"
     assert record.key == b"job-1"
-    assert dict(record.headers)["x-trialscribe-event-type"] == b"job.generation.requested"
+    assert dict(record.headers)["x-app-event-type"] == b"job.generation.requested"
     assert b"job-1" in (record.value or b"")
     assert _published("ok") == before + 1
     body = generate_latest().decode()
@@ -182,7 +182,7 @@ def test_dead_letter_sends_the_untouched_record_to_the_dlq_topic() -> None:
 
     asyncio.run(
         publisher.publish_dead_letter(
-            "trialscribe.job.v1",
+            "app.job.v1",
             b"corrupt-bytes",
             DeadLetterReason.UNDECODABLE,
             key=b"job-1",
@@ -190,7 +190,7 @@ def test_dead_letter_sends_the_untouched_record_to_the_dlq_topic() -> None:
     )
 
     record = producer.sent[0]
-    assert record.topic == "trialscribe.job.v1.dlq"
+    assert record.topic == "app.job.v1.dlq"
     assert record.value == b"corrupt-bytes"
     assert record.key == b"job-1"
     assert dict(record.headers)[DEAD_LETTER_REASON_HEADER] == b"undecodable"
@@ -202,7 +202,7 @@ def test_dead_letter_failure_is_raised_so_the_record_can_be_redelivered() -> Non
     with pytest.raises(EventPublishError) as error:
         asyncio.run(
             publisher.publish_dead_letter(
-                "trialscribe.job.v1",
+                "app.job.v1",
                 b"corrupt-bytes",
                 DeadLetterReason.HANDLER_FAILED,
             )
@@ -222,7 +222,7 @@ def test_created_producer_is_idempotent_and_waits_for_all_replicas(
             super().__init__()
             recorded.update(kwargs)
 
-    monkeypatch.setattr("trialscribe_events.publisher.AIOKafkaProducer", RecordingProducer)
+    monkeypatch.setattr("app_events.publisher.AIOKafkaProducer", RecordingProducer)
 
     publisher = create_event_publisher(settings(), registry())
 
@@ -238,20 +238,20 @@ def test_ensure_topics_creates_each_topic_with_its_dead_letter_companion() -> No
     admin = FakeAdminClient()
 
     created = asyncio.run(
-        ensure_topics(settings(), ["trialscribe.job.v1"], admin_client=admin)  # type: ignore[arg-type]
+        ensure_topics(settings(), ["app.job.v1"], admin_client=admin)  # type: ignore[arg-type]
     )
 
-    assert created == ("trialscribe.job.v1", "trialscribe.job.v1.dlq")
+    assert created == ("app.job.v1", "app.job.v1.dlq")
     assert [topic.num_partitions for topic in admin.created] == [3, 3]
     assert [topic.replication_factor for topic in admin.created] == [1, 1]
     assert admin.closed is True
 
 
 def test_ensure_topics_skips_topics_that_already_exist() -> None:
-    admin = FakeAdminClient(existing=["trialscribe.job.v1", "trialscribe.job.v1.dlq"])
+    admin = FakeAdminClient(existing=["app.job.v1", "app.job.v1.dlq"])
 
     created = asyncio.run(
-        ensure_topics(settings(), ["trialscribe.job.v1"], admin_client=admin)  # type: ignore[arg-type]
+        ensure_topics(settings(), ["app.job.v1"], admin_client=admin)  # type: ignore[arg-type]
     )
 
     assert created == ()
@@ -263,7 +263,7 @@ def test_ensure_topics_tolerates_a_concurrent_creation_race() -> None:
     admin = FakeAdminClient(raise_already_exists=True)
 
     created = asyncio.run(
-        ensure_topics(settings(), ["trialscribe.job.v1"], admin_client=admin)  # type: ignore[arg-type]
+        ensure_topics(settings(), ["app.job.v1"], admin_client=admin)  # type: ignore[arg-type]
     )
 
     assert created == ()
@@ -271,11 +271,11 @@ def test_ensure_topics_tolerates_a_concurrent_creation_race() -> None:
 
 
 def test_ensure_topics_reports_any_other_broker_error_and_still_closes() -> None:
-    admin = FakeAdminClient(topic_errors=[("trialscribe.job.v1", 41)])
+    admin = FakeAdminClient(topic_errors=[("app.job.v1", 41)])
 
     with pytest.raises(EventError):
         asyncio.run(
-            ensure_topics(settings(), ["trialscribe.job.v1"], admin_client=admin)  # type: ignore[arg-type]
+            ensure_topics(settings(), ["app.job.v1"], admin_client=admin)  # type: ignore[arg-type]
         )
 
     assert admin.closed is True

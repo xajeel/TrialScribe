@@ -4,10 +4,10 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from trialscribe_ai.models.conversation import Conversation
-from trialscribe_ai.models.conversation_access import ConversationAccess
-from trialscribe_ai.models.conversation_message import ConversationMessage
-from trialscribe_ai.schemas.conversation import (
+from ai_engine.models.conversation import Conversation
+from ai_engine.models.conversation_access import ConversationAccess
+from ai_engine.models.conversation_message import ConversationMessage
+from ai_engine.schemas.conversation import (
     ConversationCollaboratorsReplaceRequest,
     ConversationCreateRequest,
     ConversationMessageCreateRequest,

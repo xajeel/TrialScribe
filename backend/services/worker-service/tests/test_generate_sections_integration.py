@@ -10,22 +10,22 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import text
 
-from trialscribe_worker.providers.fake import fake_vector_for
-from trialscribe_worker.providers.types import ChatRequest, ChatResult
-from trialscribe_worker.repositories.evidence_chunks import EvidenceChunkRepository
-from trialscribe_worker.repositories.m11_sections import M11SectionStore
-from trialscribe_worker.retrieval.chroma_index import EvidenceIndex
-from trialscribe_worker.retrieval.retriever import ConversationRetriever
-from trialscribe_worker.schemas.job import JobCreateRequest
-from trialscribe_worker.utils.constant import (
+from worker_service.providers.fake import fake_vector_for
+from worker_service.providers.types import ChatRequest, ChatResult
+from worker_service.repositories.evidence_chunks import EvidenceChunkRepository
+from worker_service.repositories.m11_sections import M11SectionStore
+from worker_service.retrieval.chroma_index import EvidenceIndex
+from worker_service.retrieval.retriever import ConversationRetriever
+from worker_service.schemas.job import JobCreateRequest
+from worker_service.utils.constant import (
     DEFAULT_EMBEDDING_DIMENSIONS,
     DEFAULT_EMBEDDING_MODEL,
     EVIDENCE_SOURCE_TRIAL_DATA,
     GENERATE_EXPECTED_REVISIONS_PARAMETER,
     GENERATE_SECTIONS_PARAMETER,
 )
-from trialscribe_worker.utils.enum import JobKind, JobStatus
-from trialscribe_worker.utils.exceptions import (
+from worker_service.utils.enum import JobKind, JobStatus
+from worker_service.utils.exceptions import (
     JobAttemptFailedError,
     ProviderUnavailableError,
 )
@@ -43,7 +43,7 @@ with_backbone = _runtime.with_backbone
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        os.getenv("TRIALSCRIBE_AI_RUNTIME_INTEGRATION") != "1",
+        os.getenv("APP_AI_RUNTIME_INTEGRATION") != "1",
         reason="requires the isolated PostgreSQL, Redis, Kafka, and Chroma test project",
     ),
 ]
@@ -134,7 +134,7 @@ async def seed_section(
     async with backbone.runtime.transaction() as session:
         await session.execute(
             text(
-                "INSERT INTO trialscribe.m11_sections ("
+                "INSERT INTO app.m11_sections ("
                 "id, conversation_id, organization_id, catalog_version, "
                 "section_number, title, position, instructions, content, "
                 "status, current_revision"

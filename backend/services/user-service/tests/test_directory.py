@@ -3,10 +3,10 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from trialscribe_user.models.membership import Membership, MembershipRole
-from trialscribe_user.repositories.identities import OrganizationIdentity
-from trialscribe_user.services.authorization import OrganizationNotFoundError
-from trialscribe_user.services.directory import IdentityDirectoryService
+from user_service.models.membership import Membership, MembershipRole
+from user_service.repositories.identities import OrganizationIdentity
+from user_service.services.authorization import OrganizationNotFoundError
+from user_service.services.directory import IdentityDirectoryService
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000091")
 FOREIGN_ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000092")

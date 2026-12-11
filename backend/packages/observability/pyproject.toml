@@ -1,7 +1,7 @@
 [project]
-name = "trialscribe-observability"
+name = "app-observability"
 version = "0.1.0"
-description = "Shared Prometheus metrics helpers for TrialScribe backend services"
+description = "Shared Prometheus metrics helpers for ClinQ Reports backend services"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "prometheus-client==0.26.0",
@@ -13,4 +13,4 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["trialscribe_observability"]
+packages = ["app_observability"]

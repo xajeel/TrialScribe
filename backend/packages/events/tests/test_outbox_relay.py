@@ -6,10 +6,10 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel
 
-from trialscribe_events.models.outbox_event import OutboxEvent
-from trialscribe_events.outbox_relay import OutboxRelay
-from trialscribe_events.registry import EventRegistry
-from trialscribe_events.utils.exceptions import EventPublishError
+from app_events.models.outbox_event import OutboxEvent
+from app_events.outbox_relay import OutboxRelay
+from app_events.registry import EventRegistry
+from app_events.utils.exceptions import EventPublishError
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000071")
 CORRELATION_ID = UUID("00000000-0000-4000-8000-000000000072")
@@ -37,7 +37,7 @@ def stored_event(work_id: str = "work-1") -> OutboxEvent:
     )
     return OutboxEvent(
         id=uuid4(),
-        topic="trialscribe.probe.v1",
+        topic="app.probe.v1",
         partition_key=envelope.partition_key(),
         payload=envelope.to_bytes(),
         headers={name: value.decode("utf-8") for name, value in envelope.headers()},
@@ -113,7 +113,7 @@ def build_relay(
     store = Store(rows)
     FakeOutboxRepository.store = store
     monkeypatch.setattr(
-        "trialscribe_events.outbox_relay.OutboxRepository",
+        "app_events.outbox_relay.OutboxRepository",
         FakeOutboxRepository,
     )
     relay = OutboxRelay(
@@ -140,7 +140,7 @@ def test_a_pending_event_is_delivered_exactly_as_it_was_stored(
     assert topic == row.topic
     assert value == row.payload
     assert key == row.partition_key
-    assert dict(headers)["x-trialscribe-event-type"] == b"probe.work.requested"
+    assert dict(headers)["x-app-event-type"] == b"probe.work.requested"
     assert store.rows[0].published_at is not None
 
 
@@ -177,7 +177,7 @@ def test_one_bad_event_never_holds_up_the_rest_of_the_batch(
     monkeypatch: Any,
 ) -> None:
     good, bad = stored_event("good"), stored_event("bad")
-    bad.topic = "trialscribe.broken.v1"
+    bad.topic = "app.broken.v1"
     publisher = FakePublisher(fail_topics={bad.topic})
     relay, store = build_relay([good, bad], publisher, monkeypatch)
 

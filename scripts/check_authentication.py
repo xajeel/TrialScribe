@@ -122,16 +122,16 @@ def ephemeral_authentication_environment() -> tuple[dict[str, str], tuple[str, .
     values = {
         "AUTH_JWT_PRIVATE_KEY_B64": private_b64,
         "AUTH_JWT_PUBLIC_KEY_B64": public_b64,
-        "AUTH_JWT_ISSUER": "trialscribe-auth-test",
-        "AUTH_JWT_AUDIENCE": "trialscribe-api-test",
+        "AUTH_JWT_ISSUER": "app-auth-test",
+        "AUTH_JWT_AUDIENCE": "app-api-test",
         "AUTH_ACCESS_TOKEN_TTL_SECONDS": "900",
         "AUTH_REFRESH_TOKEN_TTL_SECONDS": "2592000",
         "AUTH_COOKIE_SECURE": "false",
         "AUTH_HMAC_SECRET": hmac_secret,
         "AUTH_LOGIN_ATTEMPT_LIMIT": "5",
         "AUTH_LOGIN_WINDOW_SECONDS": "300",
-        "TRIALSCRIBE_AUTH_INTEGRATION": "1",
-        "TRIALSCRIBE_AUTH_TEST_PASSWORD": test_password,
+        "APP_AUTH_INTEGRATION": "1",
+        "APP_AUTH_TEST_PASSWORD": test_password,
     }
     return values, (private_b64, public_b64, hmac_secret, test_password)
 
@@ -164,7 +164,7 @@ def migrate(environment: dict[str, str], redactions: tuple[str, ...]) -> None:
             "run",
             "--frozen",
             "--package",
-            "trialscribe-database",
+            "app-database",
             "alembic",
             "-c",
             "packages/database/alembic.ini",
@@ -185,8 +185,8 @@ def run_phase(
 ) -> None:
     phase_environment = environment.copy()
     phase_environment.update(
-        TRIALSCRIBE_AUTH_PHASE=phase,
-        TRIALSCRIBE_AUTH_STATE_FILE=str(state_file),
+        APP_AUTH_PHASE=phase,
+        APP_AUTH_STATE_FILE=str(state_file),
     )
     run_command(
         [
@@ -194,7 +194,7 @@ def run_phase(
             "run",
             "--frozen",
             "--package",
-            "trialscribe-auth",
+            "auth-service",
             "pytest",
             INTEGRATION_TEST,
             "-q",
@@ -212,7 +212,7 @@ def run_checks(project: ComposeProject) -> None:
     environment.update(auth_environment, DATABASE_URL=database_url, REDIS_URL=redis_url)
     redactions = (*connection_redactions, *auth_redactions)
 
-    with tempfile.TemporaryDirectory(prefix="trialscribe-auth-test-") as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="app-auth-test-") as temp_dir:
         state_file = Path(temp_dir) / "session-state.json"
         migrate(environment, redactions)
         run_phase("prepare", state_file, environment, redactions)

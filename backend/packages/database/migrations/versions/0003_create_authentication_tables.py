@@ -40,7 +40,7 @@ def upgrade() -> None:
         sa.Column("is_active", sa.Boolean(), server_default=sa.true(), nullable=False),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_accounts")),
         sa.UniqueConstraint("email", name=op.f("uq_accounts_email")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_table(
         "auth_sessions",
@@ -52,19 +52,19 @@ def upgrade() -> None:
         sa.Column("revoked_at", sa.DateTime(timezone=True), nullable=True),
         sa.ForeignKeyConstraint(
             ["account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_auth_sessions_account_id_accounts"),
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_auth_sessions")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         op.f("ix_auth_sessions_account_id"),
         "auth_sessions",
         ["account_id"],
         unique=False,
-        schema="trialscribe",
+        schema="app",
     )
     op.create_table(
         "refresh_tokens",
@@ -77,26 +77,26 @@ def upgrade() -> None:
         sa.Column("replacement_token_id", sa.Uuid(), nullable=True),
         sa.ForeignKeyConstraint(
             ["replacement_token_id"],
-            ["trialscribe.refresh_tokens.id"],
+            ["app.refresh_tokens.id"],
             name=op.f("fk_refresh_tokens_replacement_token_id_refresh_tokens"),
             ondelete="SET NULL",
         ),
         sa.ForeignKeyConstraint(
             ["session_id"],
-            ["trialscribe.auth_sessions.id"],
+            ["app.auth_sessions.id"],
             name=op.f("fk_refresh_tokens_session_id_auth_sessions"),
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_refresh_tokens")),
         sa.UniqueConstraint("token_hash", name=op.f("uq_refresh_tokens_token_hash")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         op.f("ix_refresh_tokens_session_id"),
         "refresh_tokens",
         ["session_id"],
         unique=False,
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -104,13 +104,13 @@ def downgrade() -> None:
     op.drop_index(
         op.f("ix_refresh_tokens_session_id"),
         table_name="refresh_tokens",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("refresh_tokens", schema="trialscribe")
+    op.drop_table("refresh_tokens", schema="app")
     op.drop_index(
         op.f("ix_auth_sessions_account_id"),
         table_name="auth_sessions",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("auth_sessions", schema="trialscribe")
-    op.drop_table("accounts", schema="trialscribe")
+    op.drop_table("auth_sessions", schema="app")
+    op.drop_table("accounts", schema="app")

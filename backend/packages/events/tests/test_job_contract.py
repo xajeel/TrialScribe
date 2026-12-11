@@ -3,14 +3,14 @@ from uuid import UUID
 
 import pytest
 
-from trialscribe_events.contracts.job import JobRequested, register_job_events
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.registry import EventRegistry
-from trialscribe_events.utils.constant import (
+from app_events.contracts.job import JobRequested, register_job_events
+from app_events.envelope import EventEnvelope
+from app_events.registry import EventRegistry
+from app_events.utils.constant import (
     JOB_EVENT_VERSION,
     JOB_REQUESTED_EVENT_TYPE,
 )
-from trialscribe_events.utils.exceptions import (
+from app_events.utils.exceptions import (
     EventContractError,
     EventRegistrationError,
 )
@@ -20,7 +20,7 @@ CONVERSATION_ID = UUID("00000000-0000-4000-8000-000000000012")
 ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000013")
 CORRELATION_ID = UUID("00000000-0000-4000-8000-000000000014")
 JOB_ID = UUID("00000000-0000-4000-8000-000000000015")
-TOPIC_PREFIX = "trialscribe"
+TOPIC_PREFIX = "app"
 
 
 def registry() -> EventRegistry:
@@ -54,7 +54,7 @@ def envelope() -> EventEnvelope:
 def test_job_requests_travel_on_their_own_versioned_topic() -> None:
     catalogue = registry()
 
-    assert catalogue.topics(TOPIC_PREFIX) == ("trialscribe.job.v1",)
+    assert catalogue.topics(TOPIC_PREFIX) == ("app.job.v1",)
     assert catalogue.resolve(JOB_REQUESTED_EVENT_TYPE, JOB_EVENT_VERSION).domain == "job"
 
 

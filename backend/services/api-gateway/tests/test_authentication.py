@@ -10,14 +10,14 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
-from trialscribe_gateway.api.dependencies import (
+from gateway.api.dependencies import (
     get_current_account_id,
     get_now,
     get_settings,
 )
-from trialscribe_gateway.config import GatewaySettings
-from trialscribe_gateway.security.tokens import AccessTokenVerifier
-from trialscribe_gateway.utils.exceptions import InvalidAccessTokenError
+from gateway.config import GatewaySettings
+from gateway.security.tokens import AccessTokenVerifier
+from gateway.utils.exceptions import InvalidAccessTokenError
 
 NOW = datetime(2026, 7, 19, 12, 0, tzinfo=UTC)
 ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000051")
@@ -40,8 +40,8 @@ def settings_and_key() -> tuple[GatewaySettings, Ed25519PrivateKey]:
         gateway_upstream_write_timeout_seconds=60,
         gateway_upstream_pool_timeout_seconds=2,
         auth_jwt_public_key_b64=base64.b64encode(raw_public_key).decode(),
-        auth_jwt_issuer="trialscribe-auth",
-        auth_jwt_audience="trialscribe-api",
+        auth_jwt_issuer="auth-service",
+        auth_jwt_audience="app-api",
         redis_url="redis://:test-password@localhost:6379/0",
     )
     return settings, private_key
@@ -53,8 +53,8 @@ def issue_token(
 ) -> str:
     payload: dict[str, object] = {
         "sub": str(ACCOUNT_ID),
-        "iss": "trialscribe-auth",
-        "aud": "trialscribe-api",
+        "iss": "auth-service",
+        "aud": "app-api",
         "iat": NOW,
         "nbf": NOW,
         "exp": NOW + timedelta(minutes=15),
@@ -84,8 +84,8 @@ def _b64url(data: bytes) -> str:
 def unsigned_none_token() -> str:
     claims = {
         "sub": str(ACCOUNT_ID),
-        "iss": "trialscribe-auth",
-        "aud": "trialscribe-api",
+        "iss": "auth-service",
+        "aud": "app-api",
         "iat": int(NOW.timestamp()),
         "nbf": int(NOW.timestamp()),
         "exp": int((NOW + timedelta(minutes=15)).timestamp()),
@@ -115,8 +115,8 @@ def test_hs256_token_using_the_public_key_is_rejected() -> None:
     token = jwt.encode(
         {
             "sub": str(ACCOUNT_ID),
-            "iss": "trialscribe-auth",
-            "aud": "trialscribe-api",
+            "iss": "auth-service",
+            "aud": "app-api",
             "iat": NOW,
             "nbf": NOW,
             "exp": NOW + timedelta(minutes=15),

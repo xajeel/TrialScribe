@@ -4,10 +4,10 @@ from uuid import UUID, uuid4
 
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_worker.models.provider_call import ProviderCall
-from trialscribe_worker.repositories.jobs import JobRepository
-from trialscribe_worker.repositories.provider_calls import ProviderCallRepository
-from trialscribe_worker.utils.enum import ProviderOperation, ProviderOutcome
+from worker_service.models.provider_call import ProviderCall
+from worker_service.repositories.jobs import JobRepository
+from worker_service.repositories.provider_calls import ProviderCallRepository
+from worker_service.utils.enum import ProviderOperation, ProviderOutcome
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000401")
 JOB_ID = UUID("00000000-0000-4000-8000-000000000402")

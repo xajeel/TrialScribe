@@ -11,20 +11,20 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from trialscribe_db.config import DatabaseSettings
-from trialscribe_db.runtime import create_database_runtime
+from app_db.config import DatabaseSettings
+from app_db.runtime import create_database_runtime
 
-from trialscribe_ai.api.app import app
-from trialscribe_ai.repositories.conversation_access import ConversationAccessRepository
-from trialscribe_ai.repositories.conversation_messages import ConversationMessageRepository
-from trialscribe_ai.repositories.conversations import ConversationRepository
-from trialscribe_ai.services.conversations import ConversationService
+from ai_engine.api.app import app
+from ai_engine.repositories.conversation_access import ConversationAccessRepository
+from ai_engine.repositories.conversation_messages import ConversationMessageRepository
+from ai_engine.repositories.conversations import ConversationRepository
+from ai_engine.services.conversations import ConversationService
 
 pytestmark = pytest.mark.integration
 
-INTEGRATION_ENABLED = os.getenv("TRIALSCRIBE_AI_CONVERSATION_INTEGRATION") == "1"
-PHASE = os.getenv("TRIALSCRIBE_AI_CONVERSATION_PHASE", "")
-STATE_FILE = Path(os.getenv("TRIALSCRIBE_AI_CONVERSATION_STATE_FILE", "/nonexistent"))
+INTEGRATION_ENABLED = os.getenv("APP_AI_CONVERSATION_INTEGRATION") == "1"
+PHASE = os.getenv("APP_AI_CONVERSATION_PHASE", "")
+STATE_FILE = Path(os.getenv("APP_AI_CONVERSATION_STATE_FILE", "/nonexistent"))
 
 OWNER_ID = UUID("50000000-0000-4000-8000-000000000001")
 COLLABORATOR_ID = UUID("50000000-0000-4000-8000-000000000002")
@@ -41,8 +41,8 @@ def require_phase(expected: str) -> None:
 
 def headers(account_id: UUID, organization_id: UUID = ORGANIZATION_ID) -> dict[str, str]:
     return {
-        "X-TrialScribe-Account-ID": str(account_id),
-        "X-TrialScribe-Organization-ID": str(organization_id),
+        "X-Internal-Account-ID": str(account_id),
+        "X-Internal-Organization-ID": str(organization_id),
     }
 
 
@@ -58,7 +58,7 @@ async def seed_tenants() -> None:
             ):
                 await session.execute(
                     text(
-                        "INSERT INTO trialscribe.accounts "
+                        "INSERT INTO app.accounts "
                         "(id, email, password_hash, is_active) "
                         "VALUES (:id, :email, :password_hash, true)"
                     ),
@@ -74,7 +74,7 @@ async def seed_tenants() -> None:
             ):
                 await session.execute(
                     text(
-                        "INSERT INTO trialscribe.organizations (id, name) "
+                        "INSERT INTO app.organizations (id, name) "
                         "VALUES (:id, :name)"
                     ),
                     {"id": organization_id, "name": name},
@@ -87,7 +87,7 @@ async def seed_tenants() -> None:
             ):
                 await session.execute(
                     text(
-                        "INSERT INTO trialscribe.organization_memberships "
+                        "INSERT INTO app.organization_memberships "
                         "(id, organization_id, account_id, role) "
                         "VALUES (:id, :organization_id, :account_id, :role)"
                     ),
@@ -128,7 +128,7 @@ async def remove_collaborator_membership() -> None:
         async with runtime.transaction() as session:
             await session.execute(
                 text(
-                    "DELETE FROM trialscribe.organization_memberships "
+                    "DELETE FROM app.organization_memberships "
                     "WHERE organization_id = :organization_id AND account_id = :account_id"
                 ),
                 {

@@ -5,9 +5,9 @@ from uuid import UUID
 
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.models.processed_event import ProcessedEvent
-from trialscribe_events.repositories.processed_events import ProcessedEventRepository
+from app_events.envelope import EventEnvelope
+from app_events.models.processed_event import ProcessedEvent
+from app_events.repositories.processed_events import ProcessedEventRepository
 
 EVENT_ID = UUID("00000000-0000-4000-8000-000000000001")
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000002")
@@ -58,7 +58,7 @@ def claim(session: FakeSession) -> bool:
 def test_table_is_keyed_by_consumer_group_and_event() -> None:
     table = ProcessedEvent.__table__
 
-    assert table.schema == "trialscribe"
+    assert table.schema == "app"
     assert table.name == "processed_events"
     assert [column.name for column in table.primary_key.columns] == [
         "consumer_group",
@@ -85,7 +85,7 @@ def test_claim_asks_the_database_which_call_won_instead_of_counting_rows() -> No
     claim(session)
 
     statement = str(session.statements[0].compile(dialect=postgresql.dialect()))
-    assert "RETURNING trialscribe.processed_events.event_id" in statement
+    assert "RETURNING app.processed_events.event_id" in statement
 
 
 def test_claim_inserts_the_event_facts_and_ignores_a_conflict() -> None:
@@ -95,7 +95,7 @@ def test_claim_inserts_the_event_facts_and_ignores_a_conflict() -> None:
 
     compiled = session.statements[0].compile(dialect=postgresql.dialect())
     statement = str(compiled)
-    assert "INSERT INTO trialscribe.processed_events" in statement
+    assert "INSERT INTO app.processed_events" in statement
     assert "ON CONFLICT (consumer_group, event_id) DO NOTHING" in statement
     assert compiled.params["consumer_group"] == CONSUMER_GROUP
     assert compiled.params["event_id"] == EVENT_ID

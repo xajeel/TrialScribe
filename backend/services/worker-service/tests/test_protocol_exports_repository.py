@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_worker.repositories.protocol_exports import ProtocolExportRepository
+from worker_service.repositories.protocol_exports import ProtocolExportRepository
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000901")
 CONVERSATION_ID = UUID("00000000-0000-4000-8000-000000000902")

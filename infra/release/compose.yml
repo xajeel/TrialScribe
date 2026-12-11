@@ -53,7 +53,7 @@ services:
       - run
       - --frozen
       - --package
-      - trialscribe-database
+      - app-database
       - alembic
       - -c
       - packages/database/alembic.ini
@@ -77,9 +77,9 @@ services:
       - run
       - --frozen
       - --package
-      - trialscribe-gateway
+      - api-gateway
       - uvicorn
-      - trialscribe_gateway.api.app:app
+      - gateway.api.app:app
       - --host
       - "0.0.0.0"
       - --port
@@ -133,9 +133,9 @@ services:
       - run
       - --frozen
       - --package
-      - trialscribe-auth
+      - auth-service
       - uvicorn
-      - trialscribe_auth.api.app:app
+      - auth_service.api.app:app
       - --host
       - "0.0.0.0"
       - --port
@@ -181,9 +181,9 @@ services:
       - run
       - --frozen
       - --package
-      - trialscribe-user
+      - user-service
       - uvicorn
-      - trialscribe_user.api.app:app
+      - user_service.api.app:app
       - --host
       - "0.0.0.0"
       - --port
@@ -227,9 +227,9 @@ services:
       - run
       - --frozen
       - --package
-      - trialscribe-ai
+      - ai-engine
       - uvicorn
-      - trialscribe_ai.api.app:app
+      - ai_engine.api.app:app
       - --host
       - "0.0.0.0"
       - --port
@@ -275,9 +275,9 @@ services:
       - run
       - --frozen
       - --package
-      - trialscribe-worker
+      - worker-service
       - uvicorn
-      - trialscribe_worker.api.app:app
+      - worker_service.api.app:app
       - --host
       - "0.0.0.0"
       - --port
@@ -321,10 +321,10 @@ services:
       - run
       - --frozen
       - --package
-      - trialscribe-worker
+      - worker-service
       - python
       - -m
-      - trialscribe_worker.runtime.main
+      - worker_service.runtime.main
     healthcheck:
       test:
         [

@@ -87,8 +87,8 @@ def run_integration_phase(phase: str, url: str, redactions: tuple[str, ...]) -> 
     environment = os.environ.copy()
     environment.update(
         DATABASE_URL=url,
-        TRIALSCRIBE_DATABASE_INTEGRATION="1",
-        TRIALSCRIBE_DATABASE_PHASE=phase,
+        APP_DATABASE_INTEGRATION="1",
+        APP_DATABASE_PHASE=phase,
     )
     result = subprocess.run(
         ["uv", "run", "pytest", INTEGRATION_TEST, "-q"],

@@ -4,8 +4,8 @@ import json
 import pytest
 from pypdf import PdfReader, PdfWriter
 
-from trialscribe_worker.retrieval.extraction import extract_source
-from trialscribe_worker.utils.exceptions import DocumentExtractionError
+from worker_service.retrieval.extraction import extract_source
+from worker_service.utils.exceptions import DocumentExtractionError
 
 PDF_MARKER = "FAROHEALTH_PDF_MARKER"
 

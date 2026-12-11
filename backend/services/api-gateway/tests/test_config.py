@@ -5,7 +5,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from pydantic import ValidationError
 
-from trialscribe_gateway.config import GatewaySettings
+from gateway.config import GatewaySettings
 
 
 def public_key_b64() -> str:
@@ -29,8 +29,8 @@ def valid_values() -> dict[str, object]:
         "gateway_upstream_write_timeout_seconds": 60,
         "gateway_upstream_pool_timeout_seconds": 2,
         "auth_jwt_public_key_b64": public_key_b64(),
-        "auth_jwt_issuer": "trialscribe-auth",
-        "auth_jwt_audience": "trialscribe-api",
+        "auth_jwt_issuer": "auth-service",
+        "auth_jwt_audience": "app-api",
         "redis_url": "redis://:test-password@localhost:6379/0",
     }
 

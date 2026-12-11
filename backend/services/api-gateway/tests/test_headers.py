@@ -6,9 +6,9 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
-import trialscribe_gateway.api.app as app_module
-from trialscribe_gateway.config import GatewaySettings
-from trialscribe_gateway.utils.constant import (
+import gateway.api.app as app_module
+from gateway.config import GatewaySettings
+from gateway.utils.constant import (
     CACHE_CONTROL_HEADER,
     CACHE_CONTROL_VALUE,
     CONTENT_SECURITY_POLICY_HEADER,
@@ -24,7 +24,7 @@ from trialscribe_gateway.utils.constant import (
     REFERRER_POLICY_VALUE,
     SERVICE_UNAVAILABLE_DETAIL,
 )
-from trialscribe_gateway.utils.exceptions import UpstreamUnavailableError
+from gateway.utils.exceptions import UpstreamUnavailableError
 
 ORIGIN = "http://localhost:5173"
 
@@ -45,8 +45,8 @@ def gateway_settings() -> GatewaySettings:
         gateway_upstream_write_timeout_seconds=62,
         gateway_upstream_pool_timeout_seconds=3,
         auth_jwt_public_key_b64=base64.b64encode(public_key).decode(),
-        auth_jwt_issuer="trialscribe-auth",
-        auth_jwt_audience="trialscribe-api",
+        auth_jwt_issuer="auth-service",
+        auth_jwt_audience="app-api",
         redis_url="redis://:test-password@localhost:6379/0",
     )
 

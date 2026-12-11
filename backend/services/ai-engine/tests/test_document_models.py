@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from trialscribe_ai.models.document import Document
-from trialscribe_ai.schemas.document import DocumentResponse
+from ai_engine.models.document import Document
+from ai_engine.schemas.document import DocumentResponse
 
 
 def constraint_names(model: type[object]) -> set[str]:

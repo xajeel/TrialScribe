@@ -150,7 +150,7 @@ run_user_service() {
   local -a test_compose=(
     docker compose
     --env-file .env
-    -p trialscribe-user-test
+    -p app-user-test
     -f docker-compose.yml
     -f infra/testing/isolated.yml
     -f infra/testing/organization-rbac.yml
@@ -170,9 +170,9 @@ run_user_service() {
         "${test_compose[@]}" up -d --wait --wait-timeout 120 postgres
         (
           cd "$repo_root/backend"
-          uv run --frozen --package trialscribe-user \
+          uv run --frozen --package user-service \
             python "$repo_root/scripts/check_organization_rbac.py" \
-              --project-name trialscribe-user-test \
+              --project-name app-user-test \
               --compose-file docker-compose.yml \
               --compose-file infra/testing/isolated.yml \
               --compose-file infra/testing/organization-rbac.yml
@@ -192,7 +192,7 @@ run_ai_engine() {
   local -a test_compose=(
     docker compose
     --env-file .env
-    -p trialscribe-ai-test
+    -p app-ai-test
     -f docker-compose.yml
     -f infra/testing/isolated.yml
     -f infra/testing/conversation-workspaces.yml
@@ -212,9 +212,9 @@ run_ai_engine() {
         "${test_compose[@]}" up -d --wait --wait-timeout 120 postgres
         (
           cd "$repo_root/backend"
-          uv run --frozen --package trialscribe-ai \
+          uv run --frozen --package ai-engine \
             python "$repo_root/scripts/check_conversation_workspaces.py" \
-              --project-name trialscribe-ai-test \
+              --project-name app-ai-test \
               --compose-file docker-compose.yml \
               --compose-file infra/testing/isolated.yml \
               --compose-file infra/testing/conversation-workspaces.yml
@@ -234,7 +234,7 @@ run_event_backbone() {
   local -a test_compose=(
     docker compose
     --env-file .env
-    -p trialscribe-events-test
+    -p app-events-test
     -f docker-compose.yml
     -f infra/testing/isolated.yml
     -f infra/testing/event-backbone.yml
@@ -254,9 +254,9 @@ run_event_backbone() {
         "${test_compose[@]}" up -d --wait --wait-timeout 120 postgres kafka
         (
           cd "$repo_root/backend"
-          uv run --frozen --package trialscribe-events \
+          uv run --frozen --package app-events \
             python "$repo_root/scripts/check_event_backbone.py" \
-              --project-name trialscribe-events-test \
+              --project-name app-events-test \
               --compose-file docker-compose.yml \
               --compose-file infra/testing/isolated.yml \
               --compose-file infra/testing/event-backbone.yml
@@ -276,7 +276,7 @@ run_background_jobs() {
   local -a test_compose=(
     docker compose
     --env-file .env
-    -p trialscribe-jobs-test
+    -p app-jobs-test
     -f docker-compose.yml
     -f infra/testing/isolated.yml
     -f infra/testing/background-jobs.yml
@@ -296,9 +296,9 @@ run_background_jobs() {
         "${test_compose[@]}" up -d --wait --wait-timeout 120 postgres redis kafka
         (
           cd "$repo_root/backend"
-          uv run --frozen --package trialscribe-worker \
+          uv run --frozen --package worker-service \
             python "$repo_root/scripts/check_background_jobs.py" \
-              --project-name trialscribe-jobs-test \
+              --project-name app-jobs-test \
               --compose-file docker-compose.yml \
               --compose-file infra/testing/isolated.yml \
               --compose-file infra/testing/background-jobs.yml
@@ -318,7 +318,7 @@ run_ai_runtime() {
   local -a test_compose=(
     docker compose
     --env-file .env
-    -p trialscribe-ai-runtime-test
+    -p app-ai-runtime-test
     -f docker-compose.yml
     -f infra/testing/isolated.yml
     -f infra/testing/ai-runtime.yml
@@ -338,9 +338,9 @@ run_ai_runtime() {
         "${test_compose[@]}" up -d --wait --wait-timeout 120 postgres redis kafka chroma
         (
           cd "$repo_root/backend"
-          uv run --frozen --package trialscribe-worker \
+          uv run --frozen --package worker-service \
             python "$repo_root/scripts/check_ai_runtime.py" \
-              --project-name trialscribe-ai-runtime-test \
+              --project-name app-ai-runtime-test \
               --compose-file docker-compose.yml \
               --compose-file infra/testing/isolated.yml \
               --compose-file infra/testing/ai-runtime.yml
@@ -377,7 +377,7 @@ run_authentication() {
   local -a test_compose=(
     docker compose
     --env-file .env
-    -p trialscribe-auth-test
+    -p app-auth-test
     -f docker-compose.yml
     -f infra/testing/isolated.yml
     -f infra/testing/authentication.yml
@@ -397,7 +397,7 @@ run_authentication() {
       else
         mapfile -t generated_keys < <(
           cd "$repo_root/backend"
-          uv run --frozen --package trialscribe-auth python - <<'PY'
+          uv run --frozen --package auth-service python - <<'PY'
 import base64
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -421,7 +421,7 @@ PY
       if [[ -z "$hmac_secret" ]]; then
         hmac_secret="$(
           cd "$repo_root/backend"
-          uv run --frozen --package trialscribe-auth python -c \
+          uv run --frozen --package auth-service python -c \
             'import secrets; print(secrets.token_urlsafe(48))'
         )"
         replace_empty_env_value AUTH_HMAC_SECRET "$hmac_secret"
@@ -439,9 +439,9 @@ PY
         "${test_compose[@]}" up -d --wait --wait-timeout 120 postgres redis
         (
           cd "$repo_root/backend"
-          uv run --frozen --package trialscribe-auth \
+          uv run --frozen --package auth-service \
             python "$repo_root/scripts/check_authentication.py" \
-              --project-name trialscribe-auth-test \
+              --project-name app-auth-test \
               --compose-file docker-compose.yml \
               --compose-file infra/testing/isolated.yml \
               --compose-file infra/testing/authentication.yml
@@ -462,14 +462,14 @@ run_database() {
     uv run
     --frozen
     --env-file "$repo_root/.env"
-    --package trialscribe-database
+    --package app-database
     alembic
     -c packages/database/alembic.ini
   )
   local -a test_compose=(
     docker compose
     --env-file .env
-    -p trialscribe-db-test
+    -p app-db-test
     -f docker-compose.yml
     -f infra/testing/isolated.yml
     -f infra/testing/database.yml
@@ -494,7 +494,7 @@ run_database() {
         cleanup_database_test
         "${test_compose[@]}" up -d --wait --wait-timeout 120 postgres
         python3 "$repo_root/scripts/check_database.py" \
-          --project-name trialscribe-db-test \
+          --project-name app-db-test \
           --compose-file docker-compose.yml \
           --compose-file infra/testing/isolated.yml \
           --compose-file infra/testing/database.yml
@@ -513,13 +513,13 @@ run_infrastructure() {
   local -a dev_compose=(
     docker compose
     --env-file .env
-    -p trialscribe-dev
+    -p app-dev
     --profile infrastructure
   )
   local -a test_compose=(
     docker compose
     --env-file .env
-    -p trialscribe-test
+    -p app-test
     -f docker-compose.yml
     -f infra/testing/isolated.yml
     --profile infrastructure
@@ -536,7 +536,7 @@ run_infrastructure() {
     check)
       ensure_env
       python3 "$repo_root/scripts/check_infrastructure.py" \
-        --project-name trialscribe-dev \
+        --project-name app-dev \
         --compose-file docker-compose.yml
       ;;
     down)
@@ -553,7 +553,7 @@ run_infrastructure() {
         trap cleanup_test_infrastructure EXIT
         "${test_compose[@]}" up -d --wait --wait-timeout 120 postgres redis kafka chroma
         python3 "$repo_root/scripts/check_infrastructure.py" \
-          --project-name trialscribe-test \
+          --project-name app-test \
           --compose-file docker-compose.yml \
           --compose-file infra/testing/isolated.yml \
           --verify-restart-persistence
@@ -576,7 +576,7 @@ run_release() {
   local -a release_compose=(
     docker compose
     --env-file .env
-    -p trialscribe-release
+    -p app-release
     -f docker-compose.yml
     -f infra/release/compose.yml
     --profile infrastructure
@@ -584,7 +584,7 @@ run_release() {
   )
   local -a release_check=(
     python3 "$repo_root/scripts/check_release.py"
-    --project-name trialscribe-release
+    --project-name app-release
     --compose-file docker-compose.yml
     --compose-file infra/release/compose.yml
   )
@@ -644,26 +644,26 @@ run_service() {
   case "${1:-}" in
     gateway)
       ensure_env
-      (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package trialscribe-gateway uvicorn trialscribe_gateway.api.app:app --host 0.0.0.0 --port "${GATEWAY_PORT:-8000}" --timeout-graceful-shutdown "${UVICORN_TIMEOUT_GRACEFUL_SHUTDOWN:-30}")
+      (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package api-gateway uvicorn gateway.api.app:app --host 0.0.0.0 --port "${GATEWAY_PORT:-8000}" --timeout-graceful-shutdown "${UVICORN_TIMEOUT_GRACEFUL_SHUTDOWN:-30}")
       ;;
     auth)
       ensure_env
-      (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package trialscribe-auth uvicorn trialscribe_auth.api.app:app --host 0.0.0.0 --port "${AUTH_PORT:-8001}" --timeout-graceful-shutdown "${UVICORN_TIMEOUT_GRACEFUL_SHUTDOWN:-30}")
+      (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package auth-service uvicorn auth_service.api.app:app --host 0.0.0.0 --port "${AUTH_PORT:-8001}" --timeout-graceful-shutdown "${UVICORN_TIMEOUT_GRACEFUL_SHUTDOWN:-30}")
       ;;
     user)
       ensure_env
-      (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package trialscribe-user uvicorn trialscribe_user.api.app:app --host 0.0.0.0 --port "${USER_PORT:-8002}" --timeout-graceful-shutdown "${UVICORN_TIMEOUT_GRACEFUL_SHUTDOWN:-30}")
+      (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package user-service uvicorn user_service.api.app:app --host 0.0.0.0 --port "${USER_PORT:-8002}" --timeout-graceful-shutdown "${UVICORN_TIMEOUT_GRACEFUL_SHUTDOWN:-30}")
       ;;
     ai)
-      (cd "$repo_root/backend" && uv run --package trialscribe-ai uvicorn trialscribe_ai.api.app:app --host 0.0.0.0 --port "${AI_PORT:-8003}" --timeout-graceful-shutdown "${UVICORN_TIMEOUT_GRACEFUL_SHUTDOWN:-30}")
+      (cd "$repo_root/backend" && uv run --package ai-engine uvicorn ai_engine.api.app:app --host 0.0.0.0 --port "${AI_PORT:-8003}" --timeout-graceful-shutdown "${UVICORN_TIMEOUT_GRACEFUL_SHUTDOWN:-30}")
       ;;
     worker)
       ensure_env
-      (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package trialscribe-worker uvicorn trialscribe_worker.api.app:app --host 0.0.0.0 --port "${WORKER_PORT:-8004}" --timeout-graceful-shutdown "${UVICORN_TIMEOUT_GRACEFUL_SHUTDOWN:-30}")
+      (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package worker-service uvicorn worker_service.api.app:app --host 0.0.0.0 --port "${WORKER_PORT:-8004}" --timeout-graceful-shutdown "${UVICORN_TIMEOUT_GRACEFUL_SHUTDOWN:-30}")
       ;;
     jobs)
       ensure_env
-      (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package trialscribe-worker python -m trialscribe_worker.runtime.main)
+      (cd "$repo_root/backend" && uv run --env-file "$repo_root/.env" --package worker-service python -m worker_service.runtime.main)
       ;;
     *)
       echo "Unknown service: ${1:-<missing>}" >&2
@@ -698,7 +698,7 @@ case "${1:-}" in
         services/auth-service \
         services/user-service \
         services/worker-service \
-        services/ai-engine/trialscribe_ai/models/health.py \
+        services/ai-engine/ai_engine/models/health.py \
         services/ai-engine/tests/test_smoke.py
     )
     ;;

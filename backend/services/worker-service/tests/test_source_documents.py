@@ -4,7 +4,7 @@ from uuid import UUID
 
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_worker.repositories.source_documents import SourceDocumentRepository
+from worker_service.repositories.source_documents import SourceDocumentRepository
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000601")
 CONVERSATION_ID = UUID("00000000-0000-4000-8000-000000000602")
@@ -38,7 +38,7 @@ def test_get_scoped_sql_names_all_three_keys() -> None:
     except _Captured:
         pass
     sql = compiled(session.statements[0]).lower()
-    assert "trialscribe.documents" in sql
+    assert "app.documents" in sql
     assert "organization_id" in sql
     assert "conversation_id" in sql
     assert "content" in sql
@@ -64,7 +64,7 @@ def test_mark_status_sql_updates_without_selecting_content() -> None:
         pass
     sql = compiled(session.statements[0]).lower()
     assert "update" in sql
-    assert "trialscribe.documents" in sql
+    assert "app.documents" in sql
     assert "organization_id" in sql
     assert "conversation_id" in sql
     assert "status" in sql

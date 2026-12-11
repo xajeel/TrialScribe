@@ -17,8 +17,8 @@ the independently runnable services. It does not import another service's app.
 AI and job requests must include `X-Organization-ID` as a UUID. Before proxying
 them, the gateway asks the user service whether the authenticated account belongs
 to that organization. Clients cannot supply trusted identity headers: the gateway
-removes them and writes its own `X-TrialScribe-Account-ID` and
-`X-TrialScribe-Organization-ID` values. `X-Organization-ID` remains the client's
+removes them and writes its own `X-Internal-Account-ID` and
+`X-Internal-Organization-ID` values. `X-Organization-ID` remains the client's
 organization-selection header and is never trusted as internal identity.
 
 Every request receives a UUID `X-Request-ID`. A valid caller-provided value is

@@ -80,43 +80,43 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["organization_id"],
-            ["trialscribe.organizations.id"],
+            ["app.organizations.id"],
             name=op.f("fk_provider_calls_organization_id_organizations"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["conversation_id", "organization_id"],
-            ["trialscribe.conversations.id", "trialscribe.conversations.organization_id"],
+            ["app.conversations.id", "app.conversations.organization_id"],
             name=op.f("fk_provider_calls_conversation_organization"),
             ondelete="SET NULL",
         ),
         sa.ForeignKeyConstraint(
             ["job_id"],
-            ["trialscribe.jobs.id"],
+            ["app.jobs.id"],
             name=op.f("fk_provider_calls_job_id_jobs"),
             ondelete="SET NULL",
         ),
         sa.ForeignKeyConstraint(
             ["account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_provider_calls_account_id_accounts"),
             ondelete="SET NULL",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_provider_calls")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_provider_calls_organization_job_created",
         "provider_calls",
         ["organization_id", "job_id", "created_at", "id"],
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "uq_provider_calls_succeeded_idempotency",
         "provider_calls",
         ["idempotency_key"],
         unique=True,
-        schema="trialscribe",
+        schema="app",
         postgresql_where=sa.text("outcome = 'succeeded'"),
     )
 
@@ -125,12 +125,12 @@ def downgrade() -> None:
     op.drop_index(
         "uq_provider_calls_succeeded_idempotency",
         table_name="provider_calls",
-        schema="trialscribe",
+        schema="app",
         postgresql_where=sa.text("outcome = 'succeeded'"),
     )
     op.drop_index(
         "ix_provider_calls_organization_job_created",
         table_name="provider_calls",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("provider_calls", schema="trialscribe")
+    op.drop_table("provider_calls", schema="app")

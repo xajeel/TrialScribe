@@ -3,20 +3,20 @@
 
 Feature 28 wants circuit breakers, retries, and partial-failure paths proven
 under load, not just unit-tested. `provider_probe` is an existing job kind
-(trialscribe_worker.pipelines.provider_probe) built exactly for this: it
+(worker_service.pipelines.provider_probe) built exactly for this: it
 calls the configured chat and embedding providers, stores the result, and
 searches for it back through Chroma. This script submits a batch of those
 jobs before, during, and after a fault window, and reads the outcome from
-Prometheus (trialscribe_provider_circuit_state, trialscribe_jobs_total) so
+Prometheus (app_provider_circuit_state, app_jobs_total) so
 the campaign can chart the breaker opening and recovering — all against the
-in-process fake provider (backend/services/worker-service/trialscribe_worker/
+in-process fake provider (backend/services/worker-service/worker_service/
 providers/fake.py); no real provider is ever called.
 
-Requires a running `trialscribe-release` Compose project (see scripts.sh
+Requires a running `app-release` Compose project (see scripts.sh
 release up) and a seeded account with at least one conversation — the output
 of infra/stress/seed_stress_corpus.py fits directly:
 
-    uv run --frozen --package trialscribe-worker python infra/stress/run_fault_scenario.py \\
+    uv run --frozen --package worker-service python infra/stress/run_fault_scenario.py \\
       --seed-summary infra/stress/results/seed-summary.json \\
       --out infra/stress/results/fault-scenario.json
 """
@@ -241,7 +241,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default=None)
     parser.add_argument("--seed-summary", default=str(REPO_ROOT / "infra" / "stress" / "results" / "seed-summary.json"))
-    parser.add_argument("--project-name", default="trialscribe-release")
+    parser.add_argument("--project-name", default="app-release")
     parser.add_argument("--jobs-per-phase", type=int, default=10)
     parser.add_argument("--fault-delay-seconds", default="0.2")
     parser.add_argument("--fault-error", default="rate_limited", choices=("timeout", "rate_limited", "error"))
@@ -315,7 +315,7 @@ def main() -> int:
     try:
         circuit_series = prometheus_query_range(
             prometheus_url,
-            'trialscribe_provider_circuit_state{provider="fake"}',
+            'app_provider_circuit_state{provider="fake"}',
             baseline_start - 10,
             recovery_end + 10,
             "10s",

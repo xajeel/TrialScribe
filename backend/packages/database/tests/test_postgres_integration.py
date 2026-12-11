@@ -11,25 +11,25 @@ from sqlalchemy import String, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Mapped, mapped_column
 
-from trialscribe_db.base import (
+from app_db.base import (
     Base,
     OrganizationScopedMixin,
     TimestampMixin,
     UuidPrimaryKeyMixin,
 )
-from trialscribe_db.config import DatabaseSettings
-from trialscribe_db.runtime import create_database_runtime
+from app_db.config import DatabaseSettings
+from app_db.runtime import create_database_runtime
 
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        os.getenv("TRIALSCRIBE_DATABASE_INTEGRATION") != "1",
+        os.getenv("APP_DATABASE_INTEGRATION") != "1",
         reason="requires the isolated PostgreSQL test project",
     ),
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-PHASE = os.getenv("TRIALSCRIBE_DATABASE_PHASE")
+PHASE = os.getenv("APP_DATABASE_PHASE")
 RECORD_ID = UUID("00000000-0000-4000-8000-000000000001")
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000002")
 ROLLED_BACK_ID = UUID("00000000-0000-4000-8000-000000000003")
@@ -60,7 +60,7 @@ async def assert_current_capabilities(settings: DatabaseSettings) -> None:
             schema_exists = await session.scalar(
                 text(
                     "SELECT EXISTS (SELECT 1 FROM pg_namespace "
-                    "WHERE nspname = 'trialscribe')"
+                    "WHERE nspname = 'app')"
                 )
             )
             vector_version = await session.scalar(

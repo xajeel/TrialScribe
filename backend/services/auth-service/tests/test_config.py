@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from pydantic import ValidationError
 
-from trialscribe_auth.config import AuthSettings
+from auth_service.config import AuthSettings
 
 
 def encoded_key_pair() -> tuple[str, str]:
@@ -32,8 +32,8 @@ def settings_values() -> dict[str, Any]:
     return {
         "auth_jwt_private_key_b64": private_key,
         "auth_jwt_public_key_b64": public_key,
-        "auth_jwt_issuer": "trialscribe-auth",
-        "auth_jwt_audience": "trialscribe-api",
+        "auth_jwt_issuer": "auth-service",
+        "auth_jwt_audience": "app-api",
         "auth_access_token_ttl_seconds": 900,
         "auth_refresh_token_ttl_seconds": 2_592_000,
         "auth_cookie_secure": False,

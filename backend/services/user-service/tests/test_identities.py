@@ -4,8 +4,8 @@ from uuid import UUID
 
 import pytest
 
-from trialscribe_user.models.identity import OrganizationIdentityLink
-from trialscribe_user.repositories.identities import IdentityRepository
+from user_service.models.identity import OrganizationIdentityLink
+from user_service.repositories.identities import IdentityRepository
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000081")
 ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000082")

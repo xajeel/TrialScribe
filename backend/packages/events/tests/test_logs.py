@@ -3,8 +3,8 @@ import logging
 from datetime import UTC, datetime
 from uuid import UUID
 
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.logs import JsonLogFormatter, event_context, get_event_logger
+from app_events.envelope import EventEnvelope
+from app_events.logs import JsonLogFormatter, event_context, get_event_logger
 
 EVENT_ID = UUID("00000000-0000-4000-8000-000000000001")
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000002")
@@ -27,7 +27,7 @@ def envelope() -> EventEnvelope:
 
 def format_record(context: dict[str, object]) -> dict[str, object]:
     record = logging.LogRecord(
-        name="trialscribe_events.test",
+        name="app_events.test",
         level=logging.WARNING,
         pathname=__file__,
         lineno=1,
@@ -40,14 +40,14 @@ def format_record(context: dict[str, object]) -> dict[str, object]:
 
 
 def test_context_carries_only_allow_listed_envelope_facts() -> None:
-    context = event_context(envelope(), topic="trialscribe.job.v1", attempt=2, reason="handler_failed")
+    context = event_context(envelope(), topic="app.job.v1", attempt=2, reason="handler_failed")
 
     assert context == {
         "event_id": str(EVENT_ID),
         "event_type": "job.generation.requested",
         "event_version": 1,
         "organization_id": str(ORGANIZATION_ID),
-        "topic": "trialscribe.job.v1",
+        "topic": "app.job.v1",
         "attempt": 2,
         "reason": "handler_failed",
     }
@@ -57,7 +57,7 @@ def test_context_carries_only_allow_listed_envelope_facts() -> None:
 
 
 def test_context_omits_absent_optional_fields() -> None:
-    assert event_context(topic="trialscribe.job.v1") == {"topic": "trialscribe.job.v1"}
+    assert event_context(topic="app.job.v1") == {"topic": "app.job.v1"}
     assert event_context() == {}
 
 
@@ -74,7 +74,7 @@ def test_formatter_emits_one_json_object_per_record() -> None:
 def test_formatter_drops_any_field_outside_the_allow_list() -> None:
     document = format_record(
         {
-            "topic": "trialscribe.job.v1",
+            "topic": "app.job.v1",
             "payload": "do-not-print",
             "prompt": "system secret prompt",
             "api_key": "sk-secret",
@@ -94,10 +94,10 @@ def test_formatter_drops_any_field_outside_the_allow_list() -> None:
 
 
 def test_logger_writes_structured_json_without_duplicating_to_the_root() -> None:
-    logger = get_event_logger("trialscribe_events.test_logger")
+    logger = get_event_logger("app_events.test_logger")
 
     assert logger.propagate is False
     assert len(logger.handlers) == 1
     assert isinstance(logger.handlers[0].formatter, JsonLogFormatter)
-    assert get_event_logger("trialscribe_events.test_logger") is logger
+    assert get_event_logger("app_events.test_logger") is logger
     assert len(logger.handlers) == 1

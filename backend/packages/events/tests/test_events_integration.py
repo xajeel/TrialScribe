@@ -9,19 +9,19 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from trialscribe_db.config import DatabaseSettings
-from trialscribe_db.runtime import DatabaseRuntime, create_database_runtime
-from trialscribe_events.config import EventBusSettings
-from trialscribe_events.consumer import EventConsumer
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.publisher import EventPublisher, create_event_publisher
-from trialscribe_events.registry import EventRegistry, dead_letter_topic
-from trialscribe_events.topics import ensure_topics
+from app_db.config import DatabaseSettings
+from app_db.runtime import DatabaseRuntime, create_database_runtime
+from app_events.config import EventBusSettings
+from app_events.consumer import EventConsumer
+from app_events.envelope import EventEnvelope
+from app_events.publisher import EventPublisher, create_event_publisher
+from app_events.registry import EventRegistry, dead_letter_topic
+from app_events.topics import ensure_topics
 
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        os.getenv("TRIALSCRIBE_EVENTS_INTEGRATION") != "1",
+        os.getenv("APP_EVENTS_INTEGRATION") != "1",
         reason="requires the isolated Kafka and PostgreSQL test project",
     ),
 ]
@@ -44,7 +44,7 @@ def run_identifier() -> str:
 def event_settings(identifier: str, **overrides: Any) -> EventBusSettings:
     values: dict[str, Any] = {
         "bootstrap_servers": os.environ["EVENTS_BOOTSTRAP_SERVERS"],
-        "topic_prefix": f"trialscribe-it-{identifier}",
+        "topic_prefix": f"app-it-{identifier}",
         "client_id": f"events-it-{identifier}",
         "consumer_group": f"events-it-{identifier}",
         "topic_partitions": 1,
@@ -120,7 +120,7 @@ async def processed_event_count(runtime: DatabaseRuntime, event_id: UUID) -> int
     async with runtime.transaction() as session:
         count = await session.scalar(
             text(
-                "SELECT count(*) FROM trialscribe.processed_events "
+                "SELECT count(*) FROM app.processed_events "
                 "WHERE event_id = :event_id"
             ),
             {"event_id": event_id},

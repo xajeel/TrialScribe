@@ -7,15 +7,15 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.models.outbox_event import OutboxEvent
-from trialscribe_events.registry import EventRegistry
-from trialscribe_events.repositories.outbox import OutboxRepository
+from app_events.envelope import EventEnvelope
+from app_events.models.outbox_event import OutboxEvent
+from app_events.registry import EventRegistry
+from app_events.repositories.outbox import OutboxRepository
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000061")
 CORRELATION_ID = UUID("00000000-0000-4000-8000-000000000062")
 OCCURRED_AT = datetime(2026, 8, 9, 14, 0, 0, tzinfo=UTC)
-TOPIC = "trialscribe.job.v1"
+TOPIC = "app.job.v1"
 MIGRATION = (
     Path(__file__).resolve().parents[3]
     / "packages"
@@ -117,7 +117,7 @@ def test_claiming_takes_the_oldest_pending_events_and_skips_locked_rows() -> Non
     sql = capture(lambda repository: repository.claim_unpublished(50))
 
     assert "published_at IS NULL" in sql
-    assert "ORDER BY trialscribe.event_outbox.created_at" in sql
+    assert "ORDER BY app.event_outbox.created_at" in sql
     assert "FOR UPDATE" in sql
     assert "SKIP LOCKED" in sql
     assert "LIMIT" in sql
@@ -130,7 +130,7 @@ def test_marking_published_only_ever_settles_a_pending_event() -> None:
 
     assert "published_at IS NULL" in sql
     assert "SET published_at=" in sql
-    assert "RETURNING trialscribe.event_outbox.id" in sql
+    assert "RETURNING app.event_outbox.id" in sql
 
 
 def test_a_failed_delivery_counts_the_attempt_and_leaves_the_event_pending() -> None:
@@ -138,7 +138,7 @@ def test_a_failed_delivery_counts_the_attempt_and_leaves_the_event_pending() -> 
         lambda repository: repository.record_failure([uuid4()], OCCURRED_AT)
     )
 
-    assert "attempts=(trialscribe.event_outbox.attempts + " in sql
+    assert "attempts=(app.event_outbox.attempts + " in sql
     assert "published_at IS NULL" in sql
     assert "published_at=" not in sql.split("SET")[1].split("WHERE")[0]
 
@@ -162,7 +162,7 @@ def test_the_outbox_declares_no_foreign_key_it_cannot_resolve() -> None:
     assert [
         column.name for column in OutboxEvent.__table__.columns if column.foreign_keys
     ] == []
-    assert OutboxEvent.__table__.schema == "trialscribe"
+    assert OutboxEvent.__table__.schema == "app"
 
 
 def test_the_pending_index_covers_only_undelivered_events() -> None:

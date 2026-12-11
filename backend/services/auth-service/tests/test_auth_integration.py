@@ -9,17 +9,17 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from trialscribe_auth.api.app import app
-from trialscribe_auth.config import AuthSettings
-from trialscribe_auth.security.tokens import AccessTokenCodec
-from trialscribe_auth.utils.constant import AUTH_COOKIE_PATH, CSRF_COOKIE_PATH
+from auth_service.api.app import app
+from auth_service.config import AuthSettings
+from auth_service.security.tokens import AccessTokenCodec
+from auth_service.utils.constant import AUTH_COOKIE_PATH, CSRF_COOKIE_PATH
 
 pytestmark = pytest.mark.integration
 
-INTEGRATION_ENABLED = os.getenv("TRIALSCRIBE_AUTH_INTEGRATION") == "1"
-PHASE = os.getenv("TRIALSCRIBE_AUTH_PHASE", "")
-STATE_FILE = Path(os.getenv("TRIALSCRIBE_AUTH_STATE_FILE", "/nonexistent"))
-PASSWORD = os.getenv("TRIALSCRIBE_AUTH_TEST_PASSWORD", "")
+INTEGRATION_ENABLED = os.getenv("APP_AUTH_INTEGRATION") == "1"
+PHASE = os.getenv("APP_AUTH_PHASE", "")
+STATE_FILE = Path(os.getenv("APP_AUTH_STATE_FILE", "/nonexistent"))
+PASSWORD = os.getenv("APP_AUTH_TEST_PASSWORD", "")
 EMAIL = "persistent.researcher@example.com"
 RATE_EMAIL = "restart-rate-limit@example.com"
 
@@ -32,13 +32,13 @@ def require_phase(expected: str) -> None:
 def select_session(client: TestClient, refresh_token: str, csrf_token: str) -> None:
     client.cookies.clear()
     client.cookies.set(
-        "trialscribe_refresh",
+        "app_refresh",
         refresh_token,
         domain="testserver.local",
         path=AUTH_COOKIE_PATH,
     )
     client.cookies.set(
-        "trialscribe_csrf",
+        "app_csrf",
         csrf_token,
         domain="testserver.local",
         path=CSRF_COOKIE_PATH,
@@ -51,8 +51,8 @@ def login(client: TestClient) -> dict[str, str]:
         json={"email": EMAIL, "password": PASSWORD},
     )
     assert response.status_code == 200
-    refresh_token = client.cookies.get("trialscribe_refresh")
-    csrf_token = client.cookies.get("trialscribe_csrf")
+    refresh_token = client.cookies.get("app_refresh")
+    csrf_token = client.cookies.get("app_csrf")
     assert refresh_token is not None
     assert csrf_token is not None
     return {
@@ -110,8 +110,8 @@ def test_prepare_complete_authentication_lifecycle() -> None:
             headers={"X-CSRF-Token": first["csrf_token"]},
         )
         assert rotated.status_code == 200
-        replacement_refresh = client.cookies.get("trialscribe_refresh")
-        replacement_csrf = client.cookies.get("trialscribe_csrf")
+        replacement_refresh = client.cookies.get("app_refresh")
+        replacement_csrf = client.cookies.get("app_csrf")
         assert replacement_refresh and replacement_csrf
 
         select_session(client, first["refresh_token"], first["csrf_token"])
@@ -216,8 +216,8 @@ def test_verify_persistence_after_postgres_and_redis_restart() -> None:
             headers={"X-CSRF-Token": state["csrf_token"]},
         )
         assert refreshed.status_code == 200
-        active_refresh = client.cookies.get("trialscribe_refresh")
-        active_csrf = client.cookies.get("trialscribe_csrf")
+        active_refresh = client.cookies.get("app_refresh")
+        active_csrf = client.cookies.get("app_csrf")
         assert active_refresh and active_csrf
 
         select_session(

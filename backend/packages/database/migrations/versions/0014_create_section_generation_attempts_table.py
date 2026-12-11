@@ -67,24 +67,24 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["conversation_id", "organization_id"],
-            ["trialscribe.conversations.id", "trialscribe.conversations.organization_id"],
+            ["app.conversations.id", "app.conversations.organization_id"],
             name=op.f("fk_section_generation_attempts_conversation_organization"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["job_id"],
-            ["trialscribe.jobs.id"],
+            ["app.jobs.id"],
             name=op.f("fk_section_generation_attempts_job_id_jobs"),
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_section_generation_attempts")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_section_generation_attempts_scope",
         "section_generation_attempts",
         ["organization_id", "conversation_id", "job_id", "section_number"],
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -92,6 +92,6 @@ def downgrade() -> None:
     op.drop_index(
         "ix_section_generation_attempts_scope",
         table_name="section_generation_attempts",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("section_generation_attempts", schema="trialscribe")
+    op.drop_table("section_generation_attempts", schema="app")

@@ -6,26 +6,26 @@ from uuid import UUID, uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from trialscribe_user.api import routes
-from trialscribe_user.api.app import app
-from trialscribe_user.api.dependencies import (
+from user_service.api import routes
+from user_service.api.app import app
+from user_service.api.dependencies import (
     get_current_account_id,
     get_database_runtime,
     get_now,
     get_settings,
     get_token_verifier,
 )
-from trialscribe_user.models.invitation import Invitation
-from trialscribe_user.models.membership import Membership, MembershipRole
-from trialscribe_user.models.organization import Organization
-from trialscribe_user.repositories.identities import OrganizationIdentity
-from trialscribe_user.services.authorization import (
+from user_service.models.invitation import Invitation
+from user_service.models.membership import Membership, MembershipRole
+from user_service.models.organization import Organization
+from user_service.repositories.identities import OrganizationIdentity
+from user_service.services.authorization import (
     OrganizationNotFoundError,
     PermissionDeniedError,
 )
-from trialscribe_user.services.invitations import InvitationConflictError
-from trialscribe_user.services.organizations import MembershipConflictError
-from trialscribe_user.utils.constant import MAX_IDENTITY_RESOLUTION_SIZE
+from user_service.services.invitations import InvitationConflictError
+from user_service.services.organizations import MembershipConflictError
+from user_service.utils.constant import MAX_IDENTITY_RESOLUTION_SIZE
 
 NOW = datetime(2026, 7, 18, 12, 0, tzinfo=UTC)
 ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000041")

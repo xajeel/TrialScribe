@@ -60,24 +60,24 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["conversation_id", "organization_id"],
-            ["trialscribe.conversations.id", "trialscribe.conversations.organization_id"],
+            ["app.conversations.id", "app.conversations.organization_id"],
             name=op.f("fk_protocol_readiness_checks_conversation_organization"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["job_id"],
-            ["trialscribe.jobs.id"],
+            ["app.jobs.id"],
             name=op.f("fk_protocol_readiness_checks_job_id_jobs"),
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_protocol_readiness_checks")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_protocol_readiness_checks_scope",
         "protocol_readiness_checks",
         ["organization_id", "conversation_id", "computed_at"],
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -85,6 +85,6 @@ def downgrade() -> None:
     op.drop_index(
         "ix_protocol_readiness_checks_scope",
         table_name="protocol_readiness_checks",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("protocol_readiness_checks", schema="trialscribe")
+    op.drop_table("protocol_readiness_checks", schema="app")

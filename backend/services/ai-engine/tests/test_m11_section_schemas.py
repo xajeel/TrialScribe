@@ -4,17 +4,17 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from trialscribe_ai.config.m11_catalog import (
+from ai_engine.config.m11_catalog import (
     M11_CATALOG_VERSION,
     M11_SECTION_CATALOG,
 )
-from trialscribe_ai.schemas.m11_section import (
+from ai_engine.schemas.m11_section import (
     M11RevisionPageQuery,
     M11SectionResponse,
     M11SectionReviseRequest,
     M11SectionTransitionRequest,
 )
-from trialscribe_ai.utils.enum import M11RevisionAction, M11SectionStatus
+from ai_engine.utils.enum import M11RevisionAction, M11SectionStatus
 
 EXPECTED_TITLES = (
     "PROTOCOL SUMMARY",

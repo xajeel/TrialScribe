@@ -4,11 +4,11 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from trialscribe_ai.models.conversation import Conversation
-from trialscribe_ai.models.document import Document
-from trialscribe_ai.services.documents import DocumentService
-from trialscribe_ai.utils.enum import DocumentKind
-from trialscribe_ai.utils.exceptions import (
+from ai_engine.models.conversation import Conversation
+from ai_engine.models.document import Document
+from ai_engine.services.documents import DocumentService
+from ai_engine.utils.enum import DocumentKind
+from ai_engine.utils.exceptions import (
     ConversationArchivedError,
     ConversationNotFoundError,
     DocumentNotFoundError,

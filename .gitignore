@@ -36,3 +36,4 @@ frontend/web/dist/
 # Local release backups and load-test output
 backups/
 infra/k6/results/
+docs/

@@ -13,7 +13,7 @@ of the JWT, refresh, CSRF, PostgreSQL, Redis, and logout flows.
 From `backend/`, run it directly with:
 
 ```bash
-uv run --package trialscribe-auth uvicorn trialscribe_auth.api.app:app --host 0.0.0.0 --port 8001
+uv run --package auth-service uvicorn auth_service.api.app:app --host 0.0.0.0 --port 8001
 ```
 
 Health is available at `GET /health/live` and `GET /health/ready`.
@@ -35,7 +35,7 @@ Authentication routes are:
 - `POST /v1/auth/logout-all`
 - `GET /v1/auth/me`
 
-Login returns the access token in JSON and sets `trialscribe_refresh` as an HttpOnly,
-SameSite cookie. Refresh and current-session logout require the readable `trialscribe_csrf`
+Login returns the access token in JSON and sets `app_refresh` as an HttpOnly,
+SameSite cookie. Refresh and current-session logout require the readable `app_csrf`
 cookie value in `X-CSRF-Token`. Use HTTPS and `AUTH_COOKIE_SECURE=true` outside local
 development; never commit `.env` or generated signing/HMAC secrets.

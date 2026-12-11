@@ -4,7 +4,7 @@ from uuid import UUID
 
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_worker.repositories.generation_outcomes import (
+from worker_service.repositories.generation_outcomes import (
     GenerationAttemptOutcome,
     GenerationOutcomeRepository,
 )
@@ -47,7 +47,7 @@ def test_list_latest_select_omits_prompt_and_content() -> None:
     asyncio.run(repository.list_latest_for_job(ORGANIZATION_ID, CONVERSATION_ID, JOB_ID))
 
     sql = compiled(session.statement).lower()
-    assert "trialscribe.section_generation_attempts" in sql
+    assert "app.section_generation_attempts" in sql
     assert "organization_id" in sql
     assert "conversation_id" in sql
     assert "job_id" in sql
@@ -120,7 +120,7 @@ def test_rewrite_options_select_omits_prompt() -> None:
     asyncio.run(repository.get_rewrite_options(ORGANIZATION_ID, CONVERSATION_ID, JOB_ID))
 
     sql = compiled(session.statement).lower()
-    assert "trialscribe.section_generation_attempts" in sql
+    assert "app.section_generation_attempts" in sql
     assert "content" in sql
     assert "prompt" not in sql
     assert session.parameters == {
@@ -193,7 +193,7 @@ def test_latest_by_section_select_omits_prompt_and_content() -> None:
     asyncio.run(repository.latest_by_section(ORGANIZATION_ID, CONVERSATION_ID))
 
     sql = compiled(session.statement).lower()
-    assert "trialscribe.section_generation_attempts" in sql
+    assert "app.section_generation_attempts" in sql
     assert "distinct on" in sql
     assert "organization_id" in sql
     assert "conversation_id" in sql

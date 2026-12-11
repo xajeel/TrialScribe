@@ -1,14 +1,14 @@
 import pytest
 from pydantic import ValidationError
 
-from trialscribe_events.config import EventBusSettings
+from app_events.config import EventBusSettings
 
 
 def test_defaults_apply_around_the_required_broker_list() -> None:
     settings = EventBusSettings(bootstrap_servers="localhost:9092")
 
     assert settings.bootstrap_servers == "localhost:9092"
-    assert settings.topic_prefix == "trialscribe"
+    assert settings.topic_prefix == "app"
     assert settings.topic_partitions == 3
     assert settings.topic_replication_factor == 1
     assert settings.max_delivery_attempts == 3
@@ -19,7 +19,7 @@ def test_defaults_apply_around_the_required_broker_list() -> None:
 
 def test_settings_load_the_documented_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("EVENTS_BOOTSTRAP_SERVERS", " kafka:29092 , localhost:9092 ")
-    monkeypatch.setenv("EVENTS_TOPIC_PREFIX", "trialscribe-test")
+    monkeypatch.setenv("EVENTS_TOPIC_PREFIX", "app-test")
     monkeypatch.setenv("EVENTS_CLIENT_ID", "worker-service")
     monkeypatch.setenv("EVENTS_CONSUMER_GROUP", "worker-events")
     monkeypatch.setenv("EVENTS_MAX_DELIVERY_ATTEMPTS", "5")
@@ -27,7 +27,7 @@ def test_settings_load_the_documented_environment(monkeypatch: pytest.MonkeyPatc
     settings = EventBusSettings()
 
     assert settings.bootstrap_servers == "kafka:29092,localhost:9092"
-    assert settings.topic_prefix == "trialscribe-test"
+    assert settings.topic_prefix == "app-test"
     assert settings.client_id == "worker-service"
     assert settings.consumer_group == "worker-events"
     assert settings.max_delivery_attempts == 5

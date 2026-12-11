@@ -1,14 +1,14 @@
 [project]
-name = "trialscribe-events"
+name = "app-events"
 version = "0.1.0"
-description = "Shared Kafka event contracts and runtime for TrialScribe backend services"
+description = "Shared Kafka event contracts and runtime for ClinQ Reports backend services"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "aiokafka==0.14.0",
     "pydantic==2.13.4",
     "pydantic-settings==2.14.2",
-    "trialscribe-database",
-    "trialscribe-observability",
+    "app-database",
+    "app-observability",
 ]
 
 [build-system]
@@ -16,7 +16,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["trialscribe_events"]
+packages = ["app_events"]
 
 [tool.uv.sources]
-trialscribe-observability = { workspace = true }
+app-observability = { workspace = true }

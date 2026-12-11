@@ -5,14 +5,14 @@ from uuid import UUID
 import pytest
 from pydantic import ValidationError
 
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.utils.constant import (
+from app_events.envelope import EventEnvelope
+from app_events.utils.constant import (
     CONTENT_TYPE_HEADER,
     EVENT_ID_HEADER,
     EVENT_TYPE_HEADER,
     EVENT_VERSION_HEADER,
 )
-from trialscribe_events.utils.exceptions import InvalidEventError
+from app_events.utils.exceptions import InvalidEventError
 
 EVENT_ID = UUID("00000000-0000-4000-8000-000000000001")
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000002")

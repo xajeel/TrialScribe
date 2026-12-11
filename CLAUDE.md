@@ -1,4 +1,4 @@
-# TrialScribe
+# ClinQ Reports
 
 AI-powered clinical research assistant for drafting citation-backed ICH M11 clinical trial
 protocol sections. Project context, commands, and the code rulebook live in `.sdlc/` —

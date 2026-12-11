@@ -1,6 +1,6 @@
 {
-  "uid": "trialscribe-http",
-  "title": "TrialScribe HTTP",
+  "uid": "app-http",
+  "title": "ClinQ HTTP",
   "schemaVersion": 39,
   "version": 1,
   "timezone": "browser",
@@ -15,7 +15,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(trialscribe_http_requests_total{status=~\"5..\"}[5m])) by (service)"
+          "expr": "sum(rate(app_http_requests_total{status=~\"5..\"}[5m])) by (service)"
         }
       ]
     },
@@ -28,7 +28,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(trialscribe_http_requests_total[5m])) by (service, handler)"
+          "expr": "sum(rate(app_http_requests_total[5m])) by (service, handler)"
         }
       ]
     }

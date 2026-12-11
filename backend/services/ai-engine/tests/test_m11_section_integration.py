@@ -10,16 +10,16 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from trialscribe_db.config import DatabaseSettings
-from trialscribe_db.runtime import create_database_runtime
+from app_db.config import DatabaseSettings
+from app_db.runtime import create_database_runtime
 
-from trialscribe_ai.api.app import app
+from ai_engine.api.app import app
 
 pytestmark = pytest.mark.integration
 
-INTEGRATION_ENABLED = os.getenv("TRIALSCRIBE_AI_M11_INTEGRATION") == "1"
-PHASE = os.getenv("TRIALSCRIBE_AI_M11_PHASE", "")
-STATE_FILE = Path(os.getenv("TRIALSCRIBE_AI_M11_STATE_FILE", "/nonexistent"))
+INTEGRATION_ENABLED = os.getenv("APP_AI_M11_INTEGRATION") == "1"
+PHASE = os.getenv("APP_AI_M11_PHASE", "")
+STATE_FILE = Path(os.getenv("APP_AI_M11_STATE_FILE", "/nonexistent"))
 
 OWNER_ID = UUID("73000000-0000-4000-8000-000000000001")
 COLLABORATOR_ID = UUID("73000000-0000-4000-8000-000000000002")
@@ -36,8 +36,8 @@ def require_phase(expected: str) -> None:
 
 def headers(account_id: UUID, organization_id: UUID = ORGANIZATION_ID) -> dict[str, str]:
     return {
-        "X-TrialScribe-Account-ID": str(account_id),
-        "X-TrialScribe-Organization-ID": str(organization_id),
+        "X-Internal-Account-ID": str(account_id),
+        "X-Internal-Organization-ID": str(organization_id),
     }
 
 
@@ -53,7 +53,7 @@ async def seed_tenants() -> None:
             ):
                 await session.execute(
                     text(
-                        "INSERT INTO trialscribe.accounts "
+                        "INSERT INTO app.accounts "
                         "(id, email, password_hash, is_active) "
                         "VALUES (:id, :email, :password_hash, true)"
                     ),
@@ -69,7 +69,7 @@ async def seed_tenants() -> None:
             ):
                 await session.execute(
                     text(
-                        "INSERT INTO trialscribe.organizations (id, name) "
+                        "INSERT INTO app.organizations (id, name) "
                         "VALUES (:id, :name)"
                     ),
                     {"id": organization_id, "name": name},
@@ -82,7 +82,7 @@ async def seed_tenants() -> None:
             ):
                 await session.execute(
                     text(
-                        "INSERT INTO trialscribe.organization_memberships "
+                        "INSERT INTO app.organization_memberships "
                         "(id, organization_id, account_id, role) "
                         "VALUES (:id, :organization_id, :account_id, :role)"
                     ),

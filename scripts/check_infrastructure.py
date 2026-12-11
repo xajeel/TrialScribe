@@ -123,8 +123,8 @@ class ProbeNames:
         return cls(
             token=token,
             postgres_table=f"probe_{token}",
-            redis_key=f"trialscribe:runtime-probe:{token}",
-            kafka_topic=f"trialscribe-runtime-probe-{token}",
+            redis_key=f"app:runtime-probe:{token}",
+            kafka_topic=f"app-runtime-probe-{token}",
             chroma_collection=f"probe_{token}",
         )
 
@@ -136,7 +136,7 @@ def postgres_sql(project: ComposeProject, sql: str) -> str:
         "-c",
         'exec psql -qAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" '
         '-d "$POSTGRES_DB" -c "$1"',
-        "trialscribe-postgres-check",
+        "app-postgres-check",
         sql,
     )
 
@@ -186,7 +186,7 @@ def redis_command(project: ComposeProject, *arguments: str) -> str:
         "sh",
         "-c",
         'exec redis-cli --no-auth-warning -a "$REDIS_PASSWORD" "$@"',
-        "trialscribe-redis-check",
+        "app-redis-check",
         *arguments,
     )
 
@@ -234,7 +234,7 @@ def prepare_kafka(project: ComposeProject, probe: ProbeNames) -> None:
         "-c",
         "printf '%s\\n' \"$2\" | /opt/kafka/bin/kafka-console-producer.sh "
         "--bootstrap-server localhost:29092 --topic \"$1\"",
-        "trialscribe-kafka-check",
+        "app-kafka-check",
         probe.kafka_topic,
         probe.token,
     )
@@ -441,7 +441,7 @@ def find_probe_artifacts(project: ComposeProject) -> tuple[str, ...]:
         project,
         "--scan",
         "--pattern",
-        "trialscribe:runtime-probe:*",
+        "app:runtime-probe:*",
     )
     if redis_keys:
         artifacts.append(f"Redis probe keys: {redis_keys}")
@@ -450,7 +450,7 @@ def find_probe_artifacts(project: ComposeProject) -> tuple[str, ...]:
     probe_topics = sorted(
         topic
         for topic in kafka_topics.splitlines()
-        if topic.startswith("trialscribe-runtime-probe-")
+        if topic.startswith("app-runtime-probe-")
     )
     if probe_topics:
         artifacts.append(f"Kafka probe topics: {', '.join(probe_topics)}")

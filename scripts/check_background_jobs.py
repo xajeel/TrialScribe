@@ -15,7 +15,7 @@ from urllib.parse import quote
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BACKEND_ROOT = REPO_ROOT / "backend"
 INTEGRATION_TESTS = ("services/worker-service/tests/test_jobs_integration.py",)
-COORDINATOR_PROBE_GROUP = "trialscribe-jobs-coordinator-readiness"
+COORDINATOR_PROBE_GROUP = "app-jobs-coordinator-readiness"
 COORDINATOR_ATTEMPTS = 30
 COORDINATOR_RETRY_SECONDS = 2.0
 
@@ -164,7 +164,7 @@ def migrate(environment: dict[str, str], redactions: tuple[str, ...]) -> None:
             "run",
             "--frozen",
             "--package",
-            "trialscribe-database",
+            "app-database",
             "alembic",
             "-c",
             "packages/database/alembic.ini",
@@ -184,7 +184,7 @@ def run_integration_tests(environment: dict[str, str], redactions: tuple[str, ..
             "run",
             "--frozen",
             "--package",
-            "trialscribe-worker",
+            "worker-service",
             "pytest",
             *INTEGRATION_TESTS,
             "-q",
@@ -205,7 +205,7 @@ def run_checks(project: ComposeProject) -> None:
         DATABASE_URL=database_url,
         REDIS_URL=redis_url,
         EVENTS_BOOTSTRAP_SERVERS=broker_address(project),
-        TRIALSCRIBE_JOBS_INTEGRATION="1",
+        APP_JOBS_INTEGRATION="1",
     )
 
     migrate(environment, redactions)

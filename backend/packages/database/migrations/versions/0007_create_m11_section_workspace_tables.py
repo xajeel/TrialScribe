@@ -85,13 +85,13 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["conversation_id", "organization_id"],
-            ["trialscribe.conversations.id", "trialscribe.conversations.organization_id"],
+            ["app.conversations.id", "app.conversations.organization_id"],
             name=op.f("fk_m11_sections_conversation_organization"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["completed_by_account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_m11_sections_completed_by_account_id_accounts"),
             ondelete="SET NULL",
         ),
@@ -114,13 +114,13 @@ def upgrade() -> None:
             "position",
             name=op.f("uq_m11_sections_conversation_position"),
         ),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_m11_sections_organization_conversation_position",
         "m11_sections",
         ["organization_id", "conversation_id", "position"],
-        schema="trialscribe",
+        schema="app",
     )
 
     op.create_table(
@@ -164,16 +164,16 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(
             ["section_id", "conversation_id", "organization_id"],
             [
-                "trialscribe.m11_sections.id",
-                "trialscribe.m11_sections.conversation_id",
-                "trialscribe.m11_sections.organization_id",
+                "app.m11_sections.id",
+                "app.m11_sections.conversation_id",
+                "app.m11_sections.organization_id",
             ],
             name=op.f("fk_m11_section_revisions_section_conversation_organization"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["author_account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_m11_section_revisions_author_account_id_accounts"),
             ondelete="SET NULL",
         ),
@@ -183,7 +183,7 @@ def upgrade() -> None:
             "revision_number",
             name=op.f("uq_m11_section_revisions_section_revision"),
         ),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_m11_section_revisions_scope_revision",
@@ -194,7 +194,7 @@ def upgrade() -> None:
             "section_id",
             "revision_number",
         ],
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -202,12 +202,12 @@ def downgrade() -> None:
     op.drop_index(
         "ix_m11_section_revisions_scope_revision",
         table_name="m11_section_revisions",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("m11_section_revisions", schema="trialscribe")
+    op.drop_table("m11_section_revisions", schema="app")
     op.drop_index(
         "ix_m11_sections_organization_conversation_position",
         table_name="m11_sections",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("m11_sections", schema="trialscribe")
+    op.drop_table("m11_sections", schema="app")

@@ -12,25 +12,25 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
-import trialscribe_auth.api.app as app_module
-import trialscribe_auth.api.routes as routes_module
-from trialscribe_auth.api.app import app
-from trialscribe_auth.api.dependencies import (
+import auth_service.api.app as app_module
+import auth_service.api.routes as routes_module
+from auth_service.api.app import app
+from auth_service.api.dependencies import (
     get_database_runtime,
     get_now,
     get_rate_limiter,
     get_settings,
     get_token_codec,
 )
-from trialscribe_auth.config import AuthSettings
-from trialscribe_auth.models.account import Account
-from trialscribe_auth.models.session import AuthSession, RefreshToken
-from trialscribe_auth.repositories.accounts import DuplicateAccountError
-from trialscribe_auth.security.rate_limit import (
+from auth_service.config import AuthSettings
+from auth_service.models.account import Account
+from auth_service.models.session import AuthSession, RefreshToken
+from auth_service.repositories.accounts import DuplicateAccountError
+from auth_service.security.rate_limit import (
     RateLimitDecision,
     RateLimitUnavailableError,
 )
-from trialscribe_auth.security.tokens import AccessTokenCodec
+from auth_service.security.tokens import AccessTokenCodec
 
 NOW = datetime(2026, 7, 18, 11, 0, tzinfo=UTC)
 PASSWORD = "a valid research passphrase"
@@ -50,8 +50,8 @@ def auth_settings() -> AuthSettings:
     return AuthSettings(
         auth_jwt_private_key_b64=base64.b64encode(private_bytes).decode(),
         auth_jwt_public_key_b64=base64.b64encode(public_bytes).decode(),
-        auth_jwt_issuer="trialscribe-auth",
-        auth_jwt_audience="trialscribe-api",
+        auth_jwt_issuer="auth-service",
+        auth_jwt_audience="app-api",
         auth_access_token_ttl_seconds=900,
         auth_refresh_token_ttl_seconds=2_592_000,
         auth_cookie_secure=False,
@@ -209,8 +209,8 @@ def register_and_login(
 def test_register_login_me_and_refresh_contract(api_context: dict[str, Any]) -> None:
     client: TestClient = api_context["client"]
     login = register_and_login(client, "Person@Example.COM")
-    original_refresh = client.cookies.get("trialscribe_refresh")
-    csrf = client.cookies.get("trialscribe_csrf")
+    original_refresh = client.cookies.get("app_refresh")
+    csrf = client.cookies.get("app_csrf")
 
     assert login["token_type"] == "bearer"
     assert login["expires_in"] == 900
@@ -226,16 +226,16 @@ def test_register_login_me_and_refresh_contract(api_context: dict[str, Any]) -> 
         "HttpOnly" in value and "SameSite=strict" in value for value in set_cookie
     )
     refresh_cookie = next(
-        value for value in set_cookie if value.startswith("trialscribe_refresh=")
+        value for value in set_cookie if value.startswith("app_refresh=")
     )
     csrf_cookie = next(
-        value for value in set_cookie if value.startswith("trialscribe_csrf=")
+        value for value in set_cookie if value.startswith("app_csrf=")
     )
     assert "Path=/v1/auth" in refresh_cookie
     assert "Path=/" in csrf_cookie
     assert "Path=/v1/auth" not in csrf_cookie
-    original_refresh = client.cookies.get("trialscribe_refresh")
-    csrf = client.cookies.get("trialscribe_csrf")
+    original_refresh = client.cookies.get("app_refresh")
+    csrf = client.cookies.get("app_csrf")
     assert original_refresh is not None
     assert csrf is not None
 
@@ -248,7 +248,7 @@ def test_register_login_me_and_refresh_contract(api_context: dict[str, Any]) -> 
 
     refreshed = client.post("/v1/auth/refresh", headers={"X-CSRF-Token": csrf})
     assert refreshed.status_code == 200
-    assert client.cookies.get("trialscribe_refresh") != original_refresh
+    assert client.cookies.get("app_refresh") != original_refresh
     assert refreshed.json()["expires_in"] == 900
 
 
@@ -318,8 +318,8 @@ def test_rate_limit_exception_text_is_not_returned(
 def test_refresh_replay_revokes_replacement_family(api_context: dict[str, Any]) -> None:
     client: TestClient = api_context["client"]
     register_and_login(client)
-    original_refresh = client.cookies.get("trialscribe_refresh")
-    original_csrf = client.cookies.get("trialscribe_csrf")
+    original_refresh = client.cookies.get("app_refresh")
+    original_csrf = client.cookies.get("app_csrf")
     assert original_refresh and original_csrf
     assert (
         client.post(
@@ -328,16 +328,16 @@ def test_refresh_replay_revokes_replacement_family(api_context: dict[str, Any]) 
         ).status_code
         == 200
     )
-    replacement_refresh = client.cookies.get("trialscribe_refresh")
-    replacement_csrf = client.cookies.get("trialscribe_csrf")
+    replacement_refresh = client.cookies.get("app_refresh")
+    replacement_csrf = client.cookies.get("app_csrf")
     assert replacement_refresh and replacement_csrf
 
     replay = client.post(
         "/v1/auth/refresh",
         headers={
             "Cookie": (
-                f"trialscribe_refresh={original_refresh}; "
-                f"trialscribe_csrf={original_csrf}"
+                f"app_refresh={original_refresh}; "
+                f"app_csrf={original_csrf}"
             ),
             "X-CSRF-Token": original_csrf,
         },
@@ -349,8 +349,8 @@ def test_refresh_replay_revokes_replacement_family(api_context: dict[str, Any]) 
         "/v1/auth/refresh",
         headers={
             "Cookie": (
-                f"trialscribe_refresh={replacement_refresh}; "
-                f"trialscribe_csrf={replacement_csrf}"
+                f"app_refresh={replacement_refresh}; "
+                f"app_csrf={replacement_csrf}"
             ),
             "X-CSRF-Token": replacement_csrf,
         },
@@ -361,7 +361,7 @@ def test_refresh_replay_revokes_replacement_family(api_context: dict[str, Any]) 
 def test_inactive_account_cannot_refresh(api_context: dict[str, Any]) -> None:
     client: TestClient = api_context["client"]
     register_and_login(client)
-    csrf = client.cookies.get("trialscribe_csrf")
+    csrf = client.cookies.get("app_csrf")
     assert csrf
     account = next(iter(api_context["state"].accounts.values()))
     account.is_active = False
@@ -393,11 +393,11 @@ def test_current_logout_and_logout_all_have_distinct_scope(
     )
     assert second_login.status_code == 200
 
-    first_csrf = first.cookies.get("trialscribe_csrf")
+    first_csrf = first.cookies.get("app_csrf")
     assert first_csrf
     logout = first.post("/v1/auth/logout", headers={"X-CSRF-Token": first_csrf})
     assert logout.status_code == 204
-    second_csrf = second.cookies.get("trialscribe_csrf")
+    second_csrf = second.cookies.get("app_csrf")
     assert second_csrf
     assert (
         second.post(
@@ -412,7 +412,7 @@ def test_current_logout_and_logout_all_have_distinct_scope(
         headers={"Authorization": f"Bearer {login['access_token']}"},
     )
     assert logout_all.status_code == 204
-    second_csrf = second.cookies.get("trialscribe_csrf")
+    second_csrf = second.cookies.get("app_csrf")
     assert second_csrf
     assert (
         second.post(
@@ -458,10 +458,10 @@ def test_missing_csrf_rejects_and_clears_session_cookies(
     assert len(cleared_cookies) == 2
     assert all("Max-Age=0" in value for value in cleared_cookies)
     refresh_cookie = next(
-        value for value in cleared_cookies if value.startswith("trialscribe_refresh=")
+        value for value in cleared_cookies if value.startswith("app_refresh=")
     )
     csrf_cookie = next(
-        value for value in cleared_cookies if value.startswith("trialscribe_csrf=")
+        value for value in cleared_cookies if value.startswith("app_csrf=")
     )
     assert "Path=/v1/auth" in refresh_cookie
     assert "Path=/" in csrf_cookie

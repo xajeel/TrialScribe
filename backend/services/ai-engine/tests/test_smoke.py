@@ -3,8 +3,8 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from trialscribe_ai.api.app import app
-from trialscribe_ai.retrieval.trial_processor import TrialDataProcessor
+from ai_engine.api.app import app
+from ai_engine.retrieval.trial_processor import TrialDataProcessor
 
 client = TestClient(app)
 
@@ -20,7 +20,7 @@ class HealthyDatabaseRuntime:
 
 
 def test_api_app_imports() -> None:
-    assert app.title == "TrialScribe API"
+    assert app.title == "ClinQ API"
 
 
 def test_liveness() -> None:

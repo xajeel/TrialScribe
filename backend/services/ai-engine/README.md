@@ -1,6 +1,6 @@
-# trialscribe-ai
+# ai-engine
 
-The AI engine HTTP boundary for TrialScribe: it accepts work onto Kafka and reads
+The AI engine HTTP boundary for ClinQ: it accepts work onto Kafka and reads
 durable conversation, document, and M11 section state. Model, embedding, and vector
 calls run in the worker behind the provider gateway.
 
@@ -13,7 +13,7 @@ From `backend/`:
 ```
 cd backend
 uv sync --all-packages
-uv run --env-file ../.env --package trialscribe-ai uvicorn trialscribe_ai.api.app:app --reload --port 8003
+uv run --env-file ../.env --package ai-engine uvicorn ai_engine.api.app:app --reload --port 8003
 ```
 
 Or from the repo root: `./scripts.sh run ai`.
@@ -41,7 +41,7 @@ See `docs/src/conversation-workspaces.md` for the flow, permissions, pagination,
 
 ```
 cd backend
-uv run --package trialscribe-ai pytest services/ai-engine/tests/
+uv run --package ai-engine pytest services/ai-engine/tests/
 ```
 
 Or from the repo root: `./scripts.sh test`.

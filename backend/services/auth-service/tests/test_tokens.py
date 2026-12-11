@@ -9,9 +9,9 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from trialscribe_auth.config import AuthSettings
-from trialscribe_auth.schemas.auth import TokenResponse
-from trialscribe_auth.security.tokens import AccessTokenCodec, InvalidAccessTokenError
+from auth_service.config import AuthSettings
+from auth_service.schemas.auth import TokenResponse
+from auth_service.security.tokens import AccessTokenCodec, InvalidAccessTokenError
 
 
 def settings_values() -> dict[str, Any]:
@@ -28,8 +28,8 @@ def settings_values() -> dict[str, Any]:
     return {
         "auth_jwt_private_key_b64": base64.b64encode(private_bytes).decode(),
         "auth_jwt_public_key_b64": base64.b64encode(public_bytes).decode(),
-        "auth_jwt_issuer": "trialscribe-auth",
-        "auth_jwt_audience": "trialscribe-api",
+        "auth_jwt_issuer": "auth-service",
+        "auth_jwt_audience": "app-api",
         "auth_access_token_ttl_seconds": 900,
         "auth_refresh_token_ttl_seconds": 2_592_000,
         "auth_cookie_secure": False,
@@ -56,8 +56,8 @@ def test_valid_access_claims_round_trip() -> None:
     claims = codec.decode_access_token(token, now)
 
     assert claims.sub == account_id
-    assert claims.iss == "trialscribe-auth"
-    assert claims.aud == "trialscribe-api"
+    assert claims.iss == "auth-service"
+    assert claims.aud == "app-api"
     assert claims.iat == now
     assert claims.nbf == now
     assert claims.exp == now + timedelta(seconds=900)

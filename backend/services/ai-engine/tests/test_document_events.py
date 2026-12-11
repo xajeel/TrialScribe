@@ -2,25 +2,25 @@ import asyncio
 from datetime import UTC, datetime
 from uuid import UUID
 
-from trialscribe_events.contracts.document import (
+from app_events.contracts.document import (
     DocumentDeleted,
     DocumentUploaded,
     register_document_events,
 )
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.models.outbox_event import OutboxEvent
-from trialscribe_events.registry import EventRegistry
+from app_events.envelope import EventEnvelope
+from app_events.models.outbox_event import OutboxEvent
+from app_events.registry import EventRegistry
 
-from trialscribe_ai.models.document import Document
-from trialscribe_ai.services.document_events import DocumentEventPublisher
-from trialscribe_ai.utils.constant import SERVICE_NAME
+from ai_engine.models.document import Document
+from ai_engine.services.document_events import DocumentEventPublisher
+from ai_engine.utils.constant import SERVICE_NAME
 
 NOW = datetime(2026, 8, 14, 9, 0, tzinfo=UTC)
 ORGANIZATION_ID = UUID("51000000-0000-4000-8000-000000000001")
 CONVERSATION_ID = UUID("51000000-0000-4000-8000-000000000002")
 ACCOUNT_ID = UUID("51000000-0000-4000-8000-000000000003")
 DOCUMENT_ID = UUID("51000000-0000-4000-8000-000000000004")
-TOPIC_PREFIX = "trialscribe"
+TOPIC_PREFIX = "app"
 CONTENT_KEYS = frozenset({"content", "filename", "byte_size", "error", "status"})
 
 
@@ -72,7 +72,7 @@ def make_document() -> Document:
 def stored_envelope(outbox: FakeOutbox) -> EventEnvelope:
     assert len(outbox.stored) == 1
     record = outbox.stored[0]
-    assert record.topic == "trialscribe.document.v1"
+    assert record.topic == "app.document.v1"
     assert record.partition_key == str(DOCUMENT_ID).encode("utf-8")
     return EventEnvelope.from_bytes(record.payload)
 

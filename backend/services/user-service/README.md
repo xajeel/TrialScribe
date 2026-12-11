@@ -10,7 +10,7 @@ tokens before loading current organization access from PostgreSQL.
 From `backend/`, run it directly with:
 
 ```bash
-uv run --env-file ../.env --package trialscribe-user uvicorn trialscribe_user.api.app:app --host 0.0.0.0 --port 8002
+uv run --env-file ../.env --package user-service uvicorn user_service.api.app:app --host 0.0.0.0 --port 8002
 ```
 
 Health is available at `GET /health/live` and `GET /health/ready`; API documentation is at
@@ -27,4 +27,4 @@ admin must securely deliver that URL to the intended person. Links expire after 
 are single-use, and should only be sent over HTTPS outside local development.
 
 Run `./scripts.sh user test` from the repository root for the isolated PostgreSQL lifecycle.
-It creates, restarts, and then removes the `trialscribe-user-test` Compose project and volume.
+It creates, restarts, and then removes the `user-service-test` Compose project and volume.

@@ -5,8 +5,8 @@ from uuid import UUID
 
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_ai.models.evidence_chunk import EvidenceChunk
-from trialscribe_ai.repositories.evidence_chunks import EvidenceChunkRepository
+from ai_engine.models.evidence_chunk import EvidenceChunk
+from ai_engine.repositories.evidence_chunks import EvidenceChunkRepository
 
 ORGANIZATION_ID = UUID("51000000-0000-4000-8000-000000000001")
 CONVERSATION_ID = UUID("51000000-0000-4000-8000-000000000002")

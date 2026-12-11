@@ -3,27 +3,27 @@ from uuid import UUID
 
 import pytest
 
-from trialscribe_events.contracts.document import (
+from app_events.contracts.document import (
     DocumentDeleted,
     DocumentUploaded,
     register_document_events,
 )
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.registry import EventRegistry
-from trialscribe_events.utils.constant import (
+from app_events.envelope import EventEnvelope
+from app_events.registry import EventRegistry
+from app_events.utils.constant import (
     DOCUMENT_DELETED_EVENT_TYPE,
     DOCUMENT_EVENT_DOMAIN,
     DOCUMENT_EVENT_VERSION,
     DOCUMENT_UPLOADED_EVENT_TYPE,
 )
-from trialscribe_events.utils.exceptions import EventRegistrationError
+from app_events.utils.exceptions import EventRegistrationError
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000111")
 CONVERSATION_ID = UUID("00000000-0000-4000-8000-000000000112")
 ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000113")
 DOCUMENT_ID = UUID("00000000-0000-4000-8000-000000000114")
 CORRELATION_ID = UUID("00000000-0000-4000-8000-000000000115")
-TOPIC_PREFIX = "trialscribe"
+TOPIC_PREFIX = "app"
 
 
 def registry() -> EventRegistry:
@@ -69,7 +69,7 @@ def envelope(payload: DocumentUploaded | DocumentDeleted) -> EventEnvelope:
 def test_document_letters_travel_on_their_own_versioned_topic() -> None:
     catalogue = registry()
 
-    assert catalogue.topics(TOPIC_PREFIX) == ("trialscribe.document.v1",)
+    assert catalogue.topics(TOPIC_PREFIX) == ("app.document.v1",)
     assert catalogue.resolve(DOCUMENT_UPLOADED_EVENT_TYPE, DOCUMENT_EVENT_VERSION).domain == (
         DOCUMENT_EVENT_DOMAIN
     )

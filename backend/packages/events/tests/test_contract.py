@@ -12,9 +12,9 @@ from uuid import UUID
 import pytest
 from pydantic import BaseModel, ConfigDict
 
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.registry import EventRegistry
-from trialscribe_events.utils.exceptions import EventContractError, UnknownEventTypeError
+from app_events.envelope import EventEnvelope
+from app_events.registry import EventRegistry
+from app_events.utils.exceptions import EventContractError, UnknownEventTypeError
 
 GOLDEN = Path(__file__).parent / "golden" / "contract_probe_recorded_v1.json"
 EVENT_TYPE = "contract.probe.recorded"
@@ -143,9 +143,9 @@ def test_adding_a_second_version_leaves_the_first_readable() -> None:
     envelope = EventEnvelope.from_bytes(golden_bytes())
 
     assert isinstance(registry.decode(envelope), ConsumerProbe)
-    assert registry.topics("trialscribe") == (
-        "trialscribe.contract.v1",
-        "trialscribe.contract.v2",
+    assert registry.topics("app") == (
+        "app.contract.v1",
+        "app.contract.v2",
     )
 
 
@@ -158,4 +158,4 @@ def test_reading_and_rewriting_the_golden_message_changes_nothing() -> None:
 def test_the_golden_message_is_addressed_to_the_expected_topic() -> None:
     envelope = EventEnvelope.from_bytes(golden_bytes())
 
-    assert consumer_registry().topic_of("trialscribe", envelope) == "trialscribe.contract.v1"
+    assert consumer_registry().topic_of("app", envelope) == "app.contract.v1"

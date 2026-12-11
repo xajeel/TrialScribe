@@ -45,7 +45,7 @@ def test_http_dashboard_shows_api_errors() -> None:
     dashboard = json.loads((DASHBOARDS / "http.json").read_text(encoding="utf-8"))
     exprs = _exprs(dashboard)
     assert "HTTP" in str(dashboard.get("title"))
-    assert "trialscribe_http_requests_total" in exprs
+    assert "app_http_requests_total" in exprs
     assert 'status=~"5.."' in exprs
     for name in FORBIDDEN:
         assert name not in exprs
@@ -54,7 +54,7 @@ def test_http_dashboard_shows_api_errors() -> None:
 def test_jobs_dashboard_shows_failures() -> None:
     dashboard = json.loads((DASHBOARDS / "jobs.json").read_text(encoding="utf-8"))
     exprs = _exprs(dashboard)
-    assert "trialscribe_jobs_total" in exprs
+    assert "app_jobs_total" in exprs
     assert "failed" in exprs
     for name in FORBIDDEN:
         assert name not in exprs
@@ -63,7 +63,7 @@ def test_jobs_dashboard_shows_failures() -> None:
 def test_events_dashboard_shows_dead_letters() -> None:
     dashboard = json.loads((DASHBOARDS / "events.json").read_text(encoding="utf-8"))
     exprs = _exprs(dashboard)
-    assert "trialscribe_events_consumed_total" in exprs
+    assert "app_events_consumed_total" in exprs
     assert 'result="dead_letter"' in exprs
     for name in FORBIDDEN:
         assert name not in exprs
@@ -74,7 +74,7 @@ def test_dependencies_dashboard_shows_infra_and_provider_failures() -> None:
     exprs = _exprs(dashboard)
     assert "pg_up" in exprs
     assert "redis_up" in exprs
-    assert "trialscribe_provider_calls_total" in exprs
+    assert "app_provider_calls_total" in exprs
     assert "timeout" in exprs or "circuit_open" in exprs or "error" in exprs
     for name in FORBIDDEN:
         assert name not in exprs

@@ -8,12 +8,12 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from trialscribe_user.config import UserSettings
-from trialscribe_user.models.invitation import Invitation
-from trialscribe_user.models.membership import Membership, MembershipRole
-from trialscribe_user.security.invitations import hash_invitation_token
-from trialscribe_user.services.authorization import PermissionDeniedError
-from trialscribe_user.services.invitations import (
+from user_service.config import UserSettings
+from user_service.models.invitation import Invitation
+from user_service.models.membership import Membership, MembershipRole
+from user_service.security.invitations import hash_invitation_token
+from user_service.services.authorization import PermissionDeniedError
+from user_service.services.invitations import (
     InvalidInvitationError,
     InvalidInvitationInput,
     InvitationConflictError,
@@ -121,8 +121,8 @@ def settings() -> UserSettings:
     )
     return UserSettings(
         auth_jwt_public_key_b64=base64.b64encode(public_key).decode(),
-        auth_jwt_issuer="trialscribe-auth",
-        auth_jwt_audience="trialscribe-api",
+        auth_jwt_issuer="auth-service",
+        auth_jwt_audience="app-api",
         user_invitation_ttl_seconds=604800,
         user_invitation_accept_url="https://app.example.com/invitations/accept",
     )

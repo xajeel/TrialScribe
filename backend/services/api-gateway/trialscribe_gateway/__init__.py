@@ -1,1 +1,0 @@
-"""TrialScribe API gateway service."""

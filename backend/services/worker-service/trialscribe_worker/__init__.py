@@ -1,1 +1,0 @@
-"""TrialScribe worker service."""

@@ -6,7 +6,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 from starlette.testclient import TestClient
 
-from trialscribe_observability.http import instrument_app
+from app_observability.http import instrument_app
 
 ITEM_ID = UUID("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")
 FORBIDDEN_LABELS = frozenset(
@@ -43,8 +43,8 @@ def test_metrics_use_the_route_template_not_the_raw_id() -> None:
     assert item.status_code == 200
     assert metrics.status_code == 200
     body = metrics.text
-    assert "trialscribe_http_requests_total" in body
-    assert "trialscribe_http_request_duration_seconds" in body
+    assert "app_http_requests_total" in body
+    assert "app_http_request_duration_seconds" in body
     assert 'handler="/items/{item_id}"' in body
     assert 'service="test-service"' in body
     assert str(ITEM_ID) not in body

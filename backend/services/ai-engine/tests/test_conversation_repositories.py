@@ -6,18 +6,18 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from trialscribe_ai.models.conversation import Conversation
-from trialscribe_ai.repositories.conversation_messages import (
+from ai_engine.models.conversation import Conversation
+from ai_engine.repositories.conversation_messages import (
     ConversationMessageRepository,
 )
-from trialscribe_ai.repositories.conversations import ConversationRepository
-from trialscribe_ai.repositories.cursor import (
+from ai_engine.repositories.conversations import ConversationRepository
+from ai_engine.repositories.cursor import (
     decode_cursor,
     decode_sequence_cursor as decode_message_cursor,
     encode_cursor,
     encode_sequence_cursor as encode_message_cursor,
 )
-from trialscribe_ai.utils.exceptions import InvalidCursorError
+from ai_engine.utils.exceptions import InvalidCursorError
 
 ORGANIZATION_ID = UUID("20000000-0000-4000-8000-000000000001")
 ACCOUNT_ID = UUID("20000000-0000-4000-8000-000000000002")

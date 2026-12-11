@@ -39,13 +39,13 @@ def upgrade() -> None:
         sa.Column("account_id", sa.Uuid(), nullable=False),
         sa.ForeignKeyConstraint(
             ["organization_id"],
-            ["trialscribe.organizations.id"],
+            ["app.organizations.id"],
             name=op.f("fk_organization_identity_links_organization_id_organizations"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_organization_identity_links_account_id_accounts"),
             ondelete="CASCADE",
         ),
@@ -55,23 +55,23 @@ def upgrade() -> None:
             "account_id",
             name=op.f("uq_organization_identity_links_organization_id_account_id"),
         ),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         op.f("ix_organization_identity_links_organization_id"),
         "organization_identity_links",
         ["organization_id"],
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         op.f("ix_organization_identity_links_account_id"),
         "organization_identity_links",
         ["account_id"],
-        schema="trialscribe",
+        schema="app",
     )
     op.execute(
         """
-        INSERT INTO trialscribe.organization_identity_links
+        INSERT INTO app.organization_identity_links
             (id, organization_id, account_id, created_at, updated_at)
         SELECT
             gen_random_uuid(),
@@ -81,17 +81,17 @@ def upgrade() -> None:
             now()
         FROM (
             SELECT organization_id, account_id, created_at AS associated_at
-            FROM trialscribe.organization_memberships
+            FROM app.organization_memberships
             UNION ALL
             SELECT organization_id, invited_by_account_id, created_at
-            FROM trialscribe.organization_invitations
+            FROM app.organization_invitations
             UNION ALL
             SELECT organization_id, completed_by_account_id, created_at
-            FROM trialscribe.m11_sections
+            FROM app.m11_sections
             WHERE completed_by_account_id IS NOT NULL
             UNION ALL
             SELECT organization_id, author_account_id, created_at
-            FROM trialscribe.m11_section_revisions
+            FROM app.m11_section_revisions
             WHERE author_account_id IS NOT NULL
         ) AS associations
         GROUP BY associations.organization_id, associations.account_id
@@ -104,11 +104,11 @@ def downgrade() -> None:
     op.drop_index(
         op.f("ix_organization_identity_links_account_id"),
         table_name="organization_identity_links",
-        schema="trialscribe",
+        schema="app",
     )
     op.drop_index(
         op.f("ix_organization_identity_links_organization_id"),
         table_name="organization_identity_links",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("organization_identity_links", schema="trialscribe")
+    op.drop_table("organization_identity_links", schema="app")

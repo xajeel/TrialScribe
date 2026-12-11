@@ -5,22 +5,22 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from trialscribe_events.contracts.job import JobRequested, register_job_events
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.registry import EventRegistry
-from trialscribe_events.utils.constant import MAX_JOB_PARAMETERS_BYTES
-from trialscribe_events.models.outbox_event import OutboxEvent
+from app_events.contracts.job import JobRequested, register_job_events
+from app_events.envelope import EventEnvelope
+from app_events.registry import EventRegistry
+from app_events.utils.constant import MAX_JOB_PARAMETERS_BYTES
+from app_events.models.outbox_event import OutboxEvent
 
-from trialscribe_worker.models.job import Job
-from trialscribe_worker.repositories.job_progress import JobProgressStore
-from trialscribe_worker.schemas.job import JobCreateRequest
-from trialscribe_worker.services.jobs import JobService
-from trialscribe_worker.utils.enum import (
+from worker_service.models.job import Job
+from worker_service.repositories.job_progress import JobProgressStore
+from worker_service.schemas.job import JobCreateRequest
+from worker_service.services.jobs import JobService
+from worker_service.utils.enum import (
     TERMINAL_JOB_STATUSES,
     JobErrorCode,
     JobStatus,
 )
-from trialscribe_worker.utils.exceptions import (
+from worker_service.utils.exceptions import (
     InvalidJobInputError,
     JobAlreadyFinishedError,
     JobNotFoundError,
@@ -33,7 +33,7 @@ ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000033")
 CONVERSATION_ID = UUID("00000000-0000-4000-8000-000000000034")
 NOW = datetime(2026, 8, 9, 11, 0, 0, tzinfo=UTC)
 TTL_SECONDS = 3600
-TOPIC_PREFIX = "trialscribe"
+TOPIC_PREFIX = "app"
 
 
 class FakeKeyValueStore:
@@ -162,7 +162,7 @@ def test_a_requested_job_is_recorded_queued_and_announced_exactly_once() -> None
     assert job.attempt == 0
     assert len(outbox.stored) == 1
     record = outbox.stored[0]
-    assert record.topic == "trialscribe.job.v1"
+    assert record.topic == "app.job.v1"
     assert record.partition_key == str(job.id).encode("utf-8")
     envelope = EventEnvelope.from_bytes(record.payload)
     assert envelope.subject == str(job.id)
@@ -180,8 +180,8 @@ def test_the_stored_message_carries_the_routing_headers_a_consumer_needs() -> No
     asyncio.run(service.request_job(ORGANIZATION_ID, ACCOUNT_ID, request(), NOW))
 
     headers = outbox.stored[0].headers
-    assert headers["x-trialscribe-event-type"] == "job.generation.requested"
-    assert headers["x-trialscribe-event-version"] == "1"
+    assert headers["x-app-event-type"] == "job.generation.requested"
+    assert headers["x-app-event-version"] == "1"
 
 
 def test_a_kind_this_worker_does_not_serve_is_refused_before_anything_is_written() -> None:
@@ -224,9 +224,9 @@ def test_reading_a_job_reports_the_higher_of_its_live_and_durable_progress() -> 
     stored_job(repository).progress = 40
 
     without_live = asyncio.run(service.get_job(ORGANIZATION_ID, job.id))
-    client.values[f"trialscribe:job:progress:{job.id}"] = "70"
+    client.values[f"app:job:progress:{job.id}"] = "70"
     with_live = asyncio.run(service.get_job(ORGANIZATION_ID, job.id))
-    client.values[f"trialscribe:job:progress:{job.id}"] = "5"
+    client.values[f"app:job:progress:{job.id}"] = "5"
     with_stale_live = asyncio.run(service.get_job(ORGANIZATION_ID, job.id))
 
     assert without_live.progress == 40
@@ -263,7 +263,7 @@ def test_cancelling_a_running_job_raises_the_flag_it_will_check() -> None:
 
     assert response.status is JobStatus.RUNNING
     assert response.cancel_requested_at == NOW
-    assert client.values[f"trialscribe:job:cancel:{job.id}"] == "1"
+    assert client.values[f"app:job:cancel:{job.id}"] == "1"
     assert stored_job(repository).finished_at is None
 
 

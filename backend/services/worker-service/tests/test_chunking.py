@@ -1,4 +1,4 @@
-from trialscribe_worker.retrieval.chunking import chunk_text, page_for_span
+from worker_service.retrieval.chunking import chunk_text, page_for_span
 
 
 def test_a_long_run_of_characters_overlaps_and_covers_the_source() -> None:

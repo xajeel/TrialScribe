@@ -113,7 +113,7 @@ def migrate(environment: dict[str, str], redactions: tuple[str, ...]) -> None:
             "run",
             "--frozen",
             "--package",
-            "trialscribe-database",
+            "app-database",
             "alembic",
             "-c",
             "packages/database/alembic.ini",
@@ -135,12 +135,12 @@ def run_phase(
 ) -> None:
     phase_environment = environment.copy()
     phase_environment.update(
-        TRIALSCRIBE_AI_CONVERSATION_INTEGRATION="1",
-        TRIALSCRIBE_AI_CONVERSATION_PHASE=phase,
-        TRIALSCRIBE_AI_CONVERSATION_STATE_FILE=str(conversation_state_file),
-        TRIALSCRIBE_AI_M11_INTEGRATION="1",
-        TRIALSCRIBE_AI_M11_PHASE=phase,
-        TRIALSCRIBE_AI_M11_STATE_FILE=str(m11_state_file),
+        APP_AI_CONVERSATION_INTEGRATION="1",
+        APP_AI_CONVERSATION_PHASE=phase,
+        APP_AI_CONVERSATION_STATE_FILE=str(conversation_state_file),
+        APP_AI_M11_INTEGRATION="1",
+        APP_AI_M11_PHASE=phase,
+        APP_AI_M11_STATE_FILE=str(m11_state_file),
     )
     run_command(
         [
@@ -148,7 +148,7 @@ def run_phase(
             "run",
             "--frozen",
             "--package",
-            "trialscribe-ai",
+            "ai-engine",
             "pytest",
             *INTEGRATION_TESTS,
             "-q",
@@ -164,7 +164,7 @@ def run_checks(project: ComposeProject) -> None:
     environment = os.environ.copy()
     environment.update(DATABASE_URL=database_url)
 
-    with tempfile.TemporaryDirectory(prefix="trialscribe-ai-test-") as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="app-ai-test-") as temp_dir:
         conversation_state_file = Path(temp_dir) / "conversation-state.json"
         m11_state_file = Path(temp_dir) / "m11-state.json"
         migrate(environment, redactions)

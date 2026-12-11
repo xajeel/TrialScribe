@@ -9,16 +9,16 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import text
 
-from trialscribe_events.contracts.document import DocumentDeleted
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_worker.pipelines.document_events import handle_document_deleted
-from trialscribe_worker.repositories.evidence_chunks import EvidenceChunkRepository
-from trialscribe_worker.retrieval.chroma_index import EvidenceIndex
-from trialscribe_worker.retrieval.retriever import ConversationRetriever
-from trialscribe_worker.schemas.job import JobCreateRequest
-from trialscribe_worker.utils.constant import INDEX_DOCUMENT_PARAMETER
-from trialscribe_worker.utils.enum import JobKind, JobStatus
-from trialscribe_worker.utils.exceptions import JobAttemptFailedError
+from app_events.contracts.document import DocumentDeleted
+from app_events.envelope import EventEnvelope
+from worker_service.pipelines.document_events import handle_document_deleted
+from worker_service.repositories.evidence_chunks import EvidenceChunkRepository
+from worker_service.retrieval.chroma_index import EvidenceIndex
+from worker_service.retrieval.retriever import ConversationRetriever
+from worker_service.schemas.job import JobCreateRequest
+from worker_service.utils.constant import INDEX_DOCUMENT_PARAMETER
+from worker_service.utils.enum import JobKind, JobStatus
+from worker_service.utils.exceptions import JobAttemptFailedError
 
 _HELPERS = importlib.util.spec_from_file_location(
     "rag_ai_runtime_helpers",
@@ -35,7 +35,7 @@ with_backbone = _runtime.with_backbone
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        os.getenv("TRIALSCRIBE_AI_RUNTIME_INTEGRATION") != "1",
+        os.getenv("APP_AI_RUNTIME_INTEGRATION") != "1",
         reason="requires the isolated PostgreSQL, Redis, Kafka, and Chroma test project",
     ),
 ]
@@ -50,7 +50,7 @@ async def seed_document(backbone: Any, tenant: Any) -> UUID:
     async with backbone.runtime.transaction() as session:
         await session.execute(
             text(
-                "INSERT INTO trialscribe.documents ("
+                "INSERT INTO app.documents ("
                 "id, conversation_id, organization_id, uploaded_by_account_id, "
                 "kind, filename, content_type, byte_size, status, content"
                 ") VALUES ("
@@ -106,7 +106,7 @@ async def document_row(backbone: Any, document_id: UUID) -> dict[str, Any]:
         row = (
             await session.execute(
                 text(
-                    "SELECT status, error FROM trialscribe.documents WHERE id = :id"
+                    "SELECT status, error FROM app.documents WHERE id = :id"
                 ),
                 {"id": document_id},
             )
@@ -124,7 +124,7 @@ async def chunk_count(
         value = (
             await session.execute(
                 text(
-                    "SELECT count(*) FROM trialscribe.evidence_chunks "
+                    "SELECT count(*) FROM app.evidence_chunks "
                     "WHERE organization_id = :organization_id "
                     "AND conversation_id = :conversation_id "
                     "AND source_identity = :source_identity"

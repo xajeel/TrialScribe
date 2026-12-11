@@ -4,11 +4,11 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from trialscribe_ai.models.conversation import Conversation
-from trialscribe_ai.models.m11_section import M11Section
-from trialscribe_ai.models.m11_section_revision import M11SectionRevision
-from trialscribe_ai.services.m11_sections import M11SectionService
-from trialscribe_ai.utils.exceptions import (
+from ai_engine.models.conversation import Conversation
+from ai_engine.models.m11_section import M11Section
+from ai_engine.models.m11_section_revision import M11SectionRevision
+from ai_engine.services.m11_sections import M11SectionService
+from ai_engine.utils.exceptions import (
     ConversationArchivedError,
     ConversationNotFoundError,
     InvalidM11SectionInputError,

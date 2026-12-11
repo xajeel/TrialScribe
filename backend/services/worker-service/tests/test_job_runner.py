@@ -7,23 +7,23 @@ from uuid import UUID, uuid4
 import pytest
 from prometheus_client import REGISTRY, generate_latest
 
-from trialscribe_events.config import EventBusSettings
-from trialscribe_events.contracts.job import JobRequested, register_job_events
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.registry import EventRegistry
+from app_events.config import EventBusSettings
+from app_events.contracts.job import JobRequested, register_job_events
+from app_events.envelope import EventEnvelope
+from app_events.registry import EventRegistry
 
-from trialscribe_worker.config import WorkerSettings
-from trialscribe_worker.models.job import Job
-from trialscribe_worker.pipelines.probe import probe_pipeline
-from trialscribe_worker.repositories.job_progress import JobProgressStore
-from trialscribe_worker.services.job_runner import JobContext, JobRunner
-from trialscribe_worker.utils.constant import (
+from worker_service.config import WorkerSettings
+from worker_service.models.job import Job
+from worker_service.pipelines.probe import probe_pipeline
+from worker_service.repositories.job_progress import JobProgressStore
+from worker_service.services.job_runner import JobContext, JobRunner
+from worker_service.utils.constant import (
     PROBE_FAIL_ATTEMPTS_PARAMETER,
     PROBE_STEP_SECONDS_PARAMETER,
     PROBE_STEPS_PARAMETER,
 )
-from trialscribe_worker.utils.enum import JobErrorCode, JobKind, JobStatus
-from trialscribe_worker.utils.exceptions import (
+from worker_service.utils.enum import JobErrorCode, JobKind, JobStatus
+from worker_service.utils.exceptions import (
     JobAttemptFailedError,
     JobCancelledError,
     JobNotFoundError,
@@ -38,7 +38,7 @@ MAX_ATTEMPTS = 3
 def _jobs_total(kind: str, outcome: str) -> float:
     return (
         REGISTRY.get_sample_value(
-            "trialscribe_jobs_total",
+            "app_jobs_total",
             {"kind": kind, "outcome": outcome},
         )
         or 0.0
@@ -176,7 +176,7 @@ def build_runner(
 @pytest.fixture(autouse=True)
 def use_fake_repository(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "trialscribe_worker.services.job_runner.JobRepository",
+        "worker_service.services.job_runner.JobRepository",
         FakeJobRepository,
     )
 
@@ -349,7 +349,7 @@ def test_a_stop_flag_raised_in_redis_ends_the_job_cancelled() -> None:
         parameters={PROBE_STEPS_PARAMETER: 20, PROBE_STEP_SECONDS_PARAMETER: 0}
     )
     runner, client = build_runner(store)
-    client.values[f"trialscribe:job:cancel:{job.id}"] = "1"
+    client.values[f"app:job:cancel:{job.id}"] = "1"
     before = _jobs_total("probe", "cancelled")
 
     run(runner, job, store)

@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-import trialscribe_gateway.api.app as app_module
+import gateway.api.app as app_module
 
 
 class FakeRedis:

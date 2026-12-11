@@ -7,19 +7,19 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_worker.models.m11_section_record import M11SectionListRecord
-from trialscribe_worker.models.protocol_readiness_check import ProtocolReadinessCheck
-from trialscribe_worker.models.source_document import SourceDocumentMetadata
-from trialscribe_worker.pipelines.validate_readiness import (
+from worker_service.models.m11_section_record import M11SectionListRecord
+from worker_service.models.protocol_readiness_check import ProtocolReadinessCheck
+from worker_service.models.source_document import SourceDocumentMetadata
+from worker_service.pipelines.validate_readiness import (
     evaluate_readiness,
     parse_validate_request,
     validate_readiness_pipeline,
 )
-from trialscribe_worker.repositories.generation_outcomes import GenerationAttemptOutcome
-from trialscribe_worker.repositories.source_documents import SourceDocumentRepository
-from trialscribe_worker.services.job_runner import JobContext
-from trialscribe_worker.utils.constant import GENERATE_SECTION_NUMBERS
-from trialscribe_worker.utils.exceptions import InvalidJobInputError, JobCancelledError
+from worker_service.repositories.generation_outcomes import GenerationAttemptOutcome
+from worker_service.repositories.source_documents import SourceDocumentRepository
+from worker_service.services.job_runner import JobContext
+from worker_service.utils.constant import GENERATE_SECTION_NUMBERS
+from worker_service.utils.exceptions import InvalidJobInputError, JobCancelledError
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000801")
 CONVERSATION_ID = UUID("00000000-0000-4000-8000-000000000802")
@@ -89,7 +89,7 @@ def test_list_metadata_omits_content_and_names_both_tenant_columns() -> None:
     except _Captured:
         pass
     sql = compiled(session.statements[0])
-    assert "trialscribe.documents" in sql
+    assert "app.documents" in sql
     assert "organization_id" in sql
     assert "conversation_id" in sql
     assert "filename" in sql

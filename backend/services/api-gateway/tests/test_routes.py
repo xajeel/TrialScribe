@@ -12,16 +12,16 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
-from trialscribe_gateway.api.dependencies import get_now, get_token_verifier
-from trialscribe_gateway.api.routes import (
+from gateway.api.dependencies import get_now, get_token_verifier
+from gateway.api.routes import (
     get_gateway_proxy,
     get_organization_access_service,
     router,
 )
-from trialscribe_gateway.config import GatewaySettings
-from trialscribe_gateway.services.organization_access import OrganizationAccessService
-from trialscribe_gateway.utils.enum import ProxyTarget
-from trialscribe_gateway.utils.exceptions import (
+from gateway.config import GatewaySettings
+from gateway.services.organization_access import OrganizationAccessService
+from gateway.utils.enum import ProxyTarget
+from gateway.utils.exceptions import (
     InvalidAccessTokenError,
     UpstreamTimeoutError,
     UpstreamUnavailableError,
@@ -49,8 +49,8 @@ def gateway_settings() -> GatewaySettings:
         gateway_upstream_write_timeout_seconds=60,
         gateway_upstream_pool_timeout_seconds=2,
         auth_jwt_public_key_b64=base64.b64encode(public_key).decode(),
-        auth_jwt_issuer="trialscribe-auth",
-        auth_jwt_audience="trialscribe-api",
+        auth_jwt_issuer="auth-service",
+        auth_jwt_audience="app-api",
         redis_url="redis://:test-password@localhost:6379/0",
     )
 

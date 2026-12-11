@@ -5,14 +5,14 @@ from uuid import UUID, uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from trialscribe_ai.config.m11_catalog import M11_SECTION_CATALOG
-from trialscribe_ai.models.m11_section import M11Section
-from trialscribe_ai.models.m11_section_revision import M11SectionRevision
-from trialscribe_ai.repositories.m11_section_revisions import (
+from ai_engine.config.m11_catalog import M11_SECTION_CATALOG
+from ai_engine.models.m11_section import M11Section
+from ai_engine.models.m11_section_revision import M11SectionRevision
+from ai_engine.repositories.m11_section_revisions import (
     M11SectionRevisionRepository,
 )
-from trialscribe_ai.repositories.m11_sections import M11SectionRepository
-from trialscribe_ai.utils.enum import M11RevisionAction
+from ai_engine.repositories.m11_sections import M11SectionRepository
+from ai_engine.utils.enum import M11RevisionAction
 
 ORGANIZATION_ID = UUID("70000000-0000-4000-8000-000000000001")
 CONVERSATION_ID = UUID("70000000-0000-4000-8000-000000000002")
@@ -71,7 +71,7 @@ def test_section_queries_always_scope_conversation_and_tenant_and_order() -> Non
     compiled = str(statement)
     assert "m11_sections.conversation_id" in compiled
     assert "m11_sections.organization_id" in compiled
-    assert "ORDER BY trialscribe.m11_sections.position" in compiled
+    assert "ORDER BY app.m11_sections.position" in compiled
 
 
 def test_exact_section_lookup_can_lock_and_stays_tenant_scoped() -> None:
@@ -159,7 +159,7 @@ def test_revision_page_is_scoped_ascending_and_uses_limit_plus_one() -> None:
     assert "m11_section_revisions.conversation_id" in compiled
     assert "m11_section_revisions.organization_id" in compiled
     assert (
-        "ORDER BY trialscribe.m11_section_revisions.revision_number" in compiled
+        "ORDER BY app.m11_section_revisions.revision_number" in compiled
     )
 
 

@@ -16,19 +16,19 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from trialscribe_db.config import DatabaseSettings
-from trialscribe_db.runtime import create_database_runtime
+from app_db.config import DatabaseSettings
+from app_db.runtime import create_database_runtime
 
-from trialscribe_user.api.app import app
-from trialscribe_user.config import UserSettings
-from trialscribe_user.security.tokens import AccessTokenVerifier
+from user_service.api.app import app
+from user_service.config import UserSettings
+from user_service.security.tokens import AccessTokenVerifier
 
 pytestmark = pytest.mark.integration
 
-INTEGRATION_ENABLED = os.getenv("TRIALSCRIBE_USER_INTEGRATION") == "1"
-PHASE = os.getenv("TRIALSCRIBE_USER_PHASE", "")
-STATE_FILE = Path(os.getenv("TRIALSCRIBE_USER_STATE_FILE", "/nonexistent"))
-PRIVATE_KEY_B64 = os.getenv("TRIALSCRIBE_USER_TEST_PRIVATE_KEY_B64", "")
+INTEGRATION_ENABLED = os.getenv("APP_USER_INTEGRATION") == "1"
+PHASE = os.getenv("APP_USER_PHASE", "")
+STATE_FILE = Path(os.getenv("APP_USER_STATE_FILE", "/nonexistent"))
+PRIVATE_KEY_B64 = os.getenv("APP_USER_TEST_PRIVATE_KEY_B64", "")
 
 OWNER_ID = UUID("10000000-0000-4000-8000-000000000001")
 ADMIN_ID = UUID("10000000-0000-4000-8000-000000000002")
@@ -88,7 +88,7 @@ async def insert_accounts(account_ids: list[UUID]) -> None:
             for account_id in account_ids:
                 await session.execute(
                     text(
-                        "INSERT INTO trialscribe.accounts "
+                        "INSERT INTO app.accounts "
                         "(id, email, password_hash, is_active) "
                         "VALUES (:id, :email, :password_hash, true) "
                         "ON CONFLICT (id) DO NOTHING"
@@ -109,7 +109,7 @@ async def expire_invitation(invitation_id: UUID) -> None:
         async with runtime.transaction() as session:
             await session.execute(
                 text(
-                    "UPDATE trialscribe.organization_invitations "
+                    "UPDATE app.organization_invitations "
                     "SET expires_at = :expires_at WHERE id = :id"
                 ),
                 {"id": invitation_id, "expires_at": datetime.now(UTC) - timedelta(seconds=1)},

@@ -14,18 +14,18 @@ def upgrade() -> None:
     op.drop_constraint(
         op.f("ck_m11_section_revisions_action_status"),
         "m11_section_revisions",
-        schema="trialscribe",
+        schema="app",
     )
     op.drop_constraint(
         op.f("ck_m11_section_revisions_action"),
         "m11_section_revisions",
-        schema="trialscribe",
+        schema="app",
     )
     op.create_check_constraint(
         op.f("ck_m11_section_revisions_action"),
         "m11_section_revisions",
         "action IN ('revised', 'done', 'reopened', 'generated', 'restored')",
-        schema="trialscribe",
+        schema="app",
     )
     op.create_check_constraint(
         op.f("ck_m11_section_revisions_action_status"),
@@ -33,12 +33,12 @@ def upgrade() -> None:
         "(action = 'done' AND status = 'done') "
         "OR (action IN ('revised', 'reopened', 'generated', 'restored') "
         "AND status = 'draft')",
-        schema="trialscribe",
+        schema="app",
     )
     op.drop_constraint(
         op.f("ck_section_generation_attempts_error_code"),
         "section_generation_attempts",
-        schema="trialscribe",
+        schema="app",
     )
     op.create_check_constraint(
         op.f("ck_section_generation_attempts_error_code"),
@@ -46,7 +46,7 @@ def upgrade() -> None:
         "error_code IS NULL OR error_code IN ("
         "'missing_section', 'empty_output', 'provider_failed', "
         "'revision_conflict', 'invalid_selection')",
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -54,35 +54,35 @@ def downgrade() -> None:
     op.drop_constraint(
         op.f("ck_section_generation_attempts_error_code"),
         "section_generation_attempts",
-        schema="trialscribe",
+        schema="app",
     )
     op.create_check_constraint(
         op.f("ck_section_generation_attempts_error_code"),
         "section_generation_attempts",
         "error_code IS NULL OR error_code IN ("
         "'missing_section', 'empty_output', 'provider_failed', 'revision_conflict')",
-        schema="trialscribe",
+        schema="app",
     )
     op.drop_constraint(
         op.f("ck_m11_section_revisions_action_status"),
         "m11_section_revisions",
-        schema="trialscribe",
+        schema="app",
     )
     op.drop_constraint(
         op.f("ck_m11_section_revisions_action"),
         "m11_section_revisions",
-        schema="trialscribe",
+        schema="app",
     )
     op.create_check_constraint(
         op.f("ck_m11_section_revisions_action"),
         "m11_section_revisions",
         "action IN ('revised', 'done', 'reopened')",
-        schema="trialscribe",
+        schema="app",
     )
     op.create_check_constraint(
         op.f("ck_m11_section_revisions_action_status"),
         "m11_section_revisions",
         "(action = 'done' AND status = 'done') "
         "OR (action IN ('revised', 'reopened') AND status = 'draft')",
-        schema="trialscribe",
+        schema="app",
     )

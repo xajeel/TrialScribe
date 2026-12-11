@@ -4,10 +4,10 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from trialscribe_ai.models.conversation import Conversation
-from trialscribe_ai.models.conversation_message import ConversationMessage
-from trialscribe_ai.services.conversations import ConversationService
-from trialscribe_ai.utils.exceptions import (
+from ai_engine.models.conversation import Conversation
+from ai_engine.models.conversation_message import ConversationMessage
+from ai_engine.services.conversations import ConversationService
+from ai_engine.utils.exceptions import (
     ConversationArchivedError,
     ConversationNotFoundError,
     ConversationPermissionDeniedError,

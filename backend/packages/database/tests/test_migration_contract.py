@@ -48,7 +48,7 @@ def test_revision_files_stay_in_versions_directory() -> None:
     assert list(MIGRATIONS.glob("[0-9]*.py")) == []
     assert sorted(path.name for path in (MIGRATIONS / "versions").glob("*.py")) == [
         "0001_enable_vector.py",
-        "0002_create_trialscribe_schema.py",
+        "0002_create_app_schema.py",
         "0003_create_authentication_tables.py",
         "0004_create_organization_rbac_tables.py",
         "0005_create_conversation_workspace_tables.py",

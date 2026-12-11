@@ -8,14 +8,14 @@ import openai
 import pytest
 from pydantic import SecretStr
 
-from trialscribe_worker.config import WorkerSecretSettings, WorkerSettings
-from trialscribe_worker.providers.deepseek import DeepSeekChatProvider
-from trialscribe_worker.providers.factory import build_providers
-from trialscribe_worker.providers.fake import FakeChatProvider, FakeEmbeddingProvider
-from trialscribe_worker.providers.fastembed import FastEmbedProvider
-from trialscribe_worker.providers.types import ChatMessage, ChatRequest, EmbeddingRequest
-from trialscribe_worker.utils.enum import ProviderOutcome
-from trialscribe_worker.utils.exceptions import (
+from worker_service.config import WorkerSecretSettings, WorkerSettings
+from worker_service.providers.deepseek import DeepSeekChatProvider
+from worker_service.providers.factory import build_providers
+from worker_service.providers.fake import FakeChatProvider, FakeEmbeddingProvider
+from worker_service.providers.fastembed import FastEmbedProvider
+from worker_service.providers.types import ChatMessage, ChatRequest, EmbeddingRequest
+from worker_service.utils.enum import ProviderOutcome
+from worker_service.utils.exceptions import (
     ProviderConfigError,
     ProviderRateLimitedError,
     ProviderTimeoutError,

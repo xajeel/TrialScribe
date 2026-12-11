@@ -5,7 +5,7 @@
 # the same in-process FakeChatProvider the release profile already uses
 # (WORKER_CHAT_PROVIDER stays "fake"), so retries and circuit breaking can be
 # observed safely. `jobs` is the container that actually runs background
-# jobs (trialscribe_worker.runtime.main) and builds the provider gateway from
+# jobs (worker_service.runtime.main) and builds the provider gateway from
 # its own environment; `worker` is only the FastAPI health boundary, but it
 # is recreated alongside `jobs` so the two stay on the same configuration.
 # Recreate both with this file applied, run the scenario, then recreate them

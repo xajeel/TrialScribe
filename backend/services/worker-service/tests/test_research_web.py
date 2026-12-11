@@ -6,29 +6,29 @@ from uuid import UUID
 
 import pytest
 
-from trialscribe_worker.config import WorkerSettings
-from trialscribe_worker.pipelines.research_web import research_web_pipeline
-from trialscribe_worker.providers.fake import (
+from worker_service.config import WorkerSettings
+from worker_service.pipelines.research_web import research_web_pipeline
+from worker_service.providers.fake import (
     FakeChatProvider,
     FakeEmbeddingProvider,
     FakeFault,
     fake_vector_for,
 )
-from trialscribe_worker.providers.gateway import MemoryUsageRecorder, ProviderGateway
-from trialscribe_worker.retrieval.chroma_index import ChromaIndex, EvidenceIndex
-from trialscribe_worker.retrieval.research_types import ResearchHit
-from trialscribe_worker.retrieval.retriever import ConversationRetriever
-from trialscribe_worker.retrieval.web_allowlist import source_identity_for
-from trialscribe_worker.services.job_runner import JobContext
-from trialscribe_worker.utils.constant import (
+from worker_service.providers.gateway import MemoryUsageRecorder, ProviderGateway
+from worker_service.retrieval.chroma_index import ChromaIndex, EvidenceIndex
+from worker_service.retrieval.research_types import ResearchHit
+from worker_service.retrieval.retriever import ConversationRetriever
+from worker_service.retrieval.web_allowlist import source_identity_for
+from worker_service.services.job_runner import JobContext
+from worker_service.utils.constant import (
     DEFAULT_EMBEDDING_DIMENSIONS,
     DEFAULT_EMBEDDING_MODEL,
     EVIDENCE_SOURCE_RESEARCH_DOCUMENT,
     EVIDENCE_SOURCE_WEB,
     RESEARCH_QUERY_PARAMETER,
 )
-from trialscribe_worker.utils.enum import JobKind, ProviderOutcome
-from trialscribe_worker.utils.exceptions import ProviderUnavailableError, ResearchSourceError
+from worker_service.utils.enum import JobKind, ProviderOutcome
+from worker_service.utils.exceptions import ProviderUnavailableError, ResearchSourceError
 
 _HELPERS = importlib.util.spec_from_file_location(
     "research_web_evidence_helpers",

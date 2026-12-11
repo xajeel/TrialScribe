@@ -1,9 +1,9 @@
 from sqlalchemy import CheckConstraint, ForeignKeyConstraint, UniqueConstraint
 
-from trialscribe_user.models.identity import OrganizationIdentityLink
-from trialscribe_user.models.invitation import Invitation
-from trialscribe_user.models.membership import Membership
-from trialscribe_user.models.organization import Organization
+from user_service.models.identity import OrganizationIdentityLink
+from user_service.models.invitation import Invitation
+from user_service.models.membership import Membership
+from user_service.models.organization import Organization
 
 
 def named_constraints(
@@ -32,7 +32,7 @@ def foreign_keys(
 def test_organization_is_uuid_identified_with_a_bounded_trimmed_name() -> None:
     columns = Organization.__table__.columns
 
-    assert Organization.__table__.schema == "trialscribe"
+    assert Organization.__table__.schema == "app"
     assert columns.id.primary_key is True
     assert columns.name.nullable is False
     assert columns.name.type.length == 120
@@ -55,11 +55,11 @@ def test_membership_is_unique_and_scoped_to_accounts_and_organizations() -> None
     }
     assert foreign_keys(Membership) == {
         "fk_organization_memberships_account_id_accounts": (
-            "trialscribe.accounts.id",
+            "app.accounts.id",
             "CASCADE",
         ),
         "fk_organization_memberships_organization_id_organizations": (
-            "trialscribe.organizations.id",
+            "app.organizations.id",
             "CASCADE",
         ),
     }
@@ -105,11 +105,11 @@ def test_identity_link_is_unique_scoped_and_contains_no_account_data() -> None:
     }
     assert foreign_keys(OrganizationIdentityLink) == {
         "fk_organization_identity_links_account_id_accounts": (
-            "trialscribe.accounts.id",
+            "app.accounts.id",
             "CASCADE",
         ),
         "fk_organization_identity_links_organization_id_organizations": (
-            "trialscribe.organizations.id",
+            "app.organizations.id",
             "CASCADE",
         ),
     }
@@ -119,11 +119,11 @@ def test_identity_link_is_unique_scoped_and_contains_no_account_data() -> None:
 def test_every_organization_foreign_key_is_deterministically_named() -> None:
     assert foreign_keys(Invitation) == {
         "fk_organization_invitations_invited_by_account_id_accounts": (
-            "trialscribe.accounts.id",
+            "app.accounts.id",
             "CASCADE",
         ),
         "fk_organization_invitations_organization_id_organizations": (
-            "trialscribe.organizations.id",
+            "app.organizations.id",
             "CASCADE",
         ),
     }

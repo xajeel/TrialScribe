@@ -6,19 +6,19 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from trialscribe_worker.models.m11_section_record import M11SectionListRecord
-from trialscribe_worker.pipelines.export_protocol import (
+from worker_service.models.m11_section_record import M11SectionListRecord
+from worker_service.pipelines.export_protocol import (
     export_protocol_pipeline,
     parse_export_request,
 )
-from trialscribe_worker.services.job_runner import JobContext
-from trialscribe_worker.utils.constant import (
+from worker_service.services.job_runner import JobContext
+from worker_service.utils.constant import (
     EXPORT_SCOPE_DONE_ONLY,
     EXPORT_SCOPE_INCLUDE_DRAFTS,
     M11_SECTION_DONE_STATUS,
     M11_SECTION_DRAFT_STATUS,
 )
-from trialscribe_worker.utils.exceptions import InvalidJobInputError
+from worker_service.utils.exceptions import InvalidJobInputError
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000931")
 CONVERSATION_ID = UUID("00000000-0000-4000-8000-000000000932")

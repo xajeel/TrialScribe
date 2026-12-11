@@ -62,31 +62,31 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["conversation_id", "organization_id"],
-            ["trialscribe.conversations.id", "trialscribe.conversations.organization_id"],
+            ["app.conversations.id", "app.conversations.organization_id"],
             name=op.f("fk_protocol_exports_conversation_organization"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["job_id"],
-            ["trialscribe.jobs.id"],
+            ["app.jobs.id"],
             name=op.f("fk_protocol_exports_job_id_jobs"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_protocol_exports_account_id_accounts"),
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_protocol_exports")),
         sa.UniqueConstraint("job_id", name=op.f("uq_protocol_exports_job_id")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_protocol_exports_scope",
         "protocol_exports",
         ["organization_id", "conversation_id", "created_at"],
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -94,6 +94,6 @@ def downgrade() -> None:
     op.drop_index(
         "ix_protocol_exports_scope",
         table_name="protocol_exports",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("protocol_exports", schema="trialscribe")
+    op.drop_table("protocol_exports", schema="app")

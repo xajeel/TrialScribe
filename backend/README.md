@@ -1,6 +1,6 @@
 # backend
 
-Backend services for TrialScribe, under `services/`. Each service is an independently
+Backend services for ClinQ Reports, under `services/`. Each service is an independently
 runnable/deployable unit with its own `pyproject.toml` (Python services) and `README.md`.
 
 `backend/` is its own self-contained uv workspace — `backend/pyproject.toml` is the workspace

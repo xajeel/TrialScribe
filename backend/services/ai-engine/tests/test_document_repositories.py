@@ -7,10 +7,10 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from trialscribe_ai.models.document import Document
-from trialscribe_ai.repositories.cursor import decode_cursor, encode_cursor
-from trialscribe_ai.repositories.documents import DocumentRepository
-from trialscribe_ai.utils.exceptions import InvalidCursorError
+from ai_engine.models.document import Document
+from ai_engine.repositories.cursor import decode_cursor, encode_cursor
+from ai_engine.repositories.documents import DocumentRepository
+from ai_engine.utils.exceptions import InvalidCursorError
 
 ORGANIZATION_ID = UUID("21000000-0000-4000-8000-000000000001")
 CONVERSATION_ID = UUID("21000000-0000-4000-8000-000000000002")

@@ -4,9 +4,9 @@ from typing import Any
 
 import pytest
 
-import trialscribe_db.runtime as runtime_module
-from trialscribe_db.config import DatabaseSettings
-from trialscribe_db.runtime import DatabaseRuntime
+import app_db.runtime as runtime_module
+from app_db.config import DatabaseSettings
+from app_db.runtime import DatabaseRuntime
 
 
 class FakeSession:
@@ -100,7 +100,7 @@ def test_runtime_construction_and_vector_registration(
     monkeypatch.setattr(runtime_module, "create_async_engine", fake_create_async_engine)
     monkeypatch.setattr(runtime_module.event, "listen", fake_listen)
     settings = DatabaseSettings(
-        database_url="postgresql+psycopg://trialscribe:secret@localhost/trialscribe"
+        database_url="postgresql+psycopg://app:secret@localhost/app"
     )
 
     runtime = runtime_module.create_database_runtime(settings)

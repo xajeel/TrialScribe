@@ -1,0 +1,1 @@
+"""ClinQ Reports authentication service."""

@@ -6,17 +6,17 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from trialscribe_ai.api import m11_sections as routes
-from trialscribe_ai.api.app import app
-from trialscribe_ai.api.dependencies import (
+from ai_engine.api import m11_sections as routes
+from ai_engine.api.app import app
+from ai_engine.api.dependencies import (
     get_current_account_id,
     get_current_organization_id,
     get_database_runtime,
     get_now,
 )
-from trialscribe_ai.models.m11_section import M11Section
-from trialscribe_ai.models.m11_section_revision import M11SectionRevision
-from trialscribe_ai.utils.exceptions import (
+from ai_engine.models.m11_section import M11Section
+from ai_engine.models.m11_section_revision import M11SectionRevision
+from ai_engine.utils.exceptions import (
     ConversationArchivedError,
     ConversationNotFoundError,
     InvalidM11SectionInputError,

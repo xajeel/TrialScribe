@@ -4,21 +4,21 @@ from uuid import UUID, uuid4
 
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_worker.models.evidence_chunk import EvidenceChunk
-from trialscribe_worker.repositories.evidence_chunks import EvidenceChunkRepository
-from trialscribe_worker.retrieval.chroma_index import (
+from worker_service.models.evidence_chunk import EvidenceChunk
+from worker_service.repositories.evidence_chunks import EvidenceChunkRepository
+from worker_service.retrieval.chroma_index import (
     ChromaIndex,
     EvidenceIndex,
     collection_name,
 )
-from trialscribe_worker.utils.constant import (
+from worker_service.utils.constant import (
     DEFAULT_EMBEDDING_DIMENSIONS,
     DEFAULT_EMBEDDING_MODEL,
     EVIDENCE_ORGANIZATION_CONVERSATION_INDEX,
     EVIDENCE_SOURCE_PROBE,
     EVIDENCE_SOURCE_RESEARCH_DOCUMENT,
 )
-from trialscribe_worker.utils.exceptions import ProviderConfigError
+from worker_service.utils.exceptions import ProviderConfigError
 
 ORGANIZATION_A = UUID("00000000-0000-4000-8000-000000000501")
 ORGANIZATION_B = UUID("00000000-0000-4000-8000-000000000502")

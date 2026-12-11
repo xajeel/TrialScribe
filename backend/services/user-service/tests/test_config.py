@@ -5,7 +5,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from pydantic import ValidationError
 
-from trialscribe_user.config import UserSettings
+from user_service.config import UserSettings
 
 
 def public_key_b64() -> str:
@@ -19,8 +19,8 @@ def public_key_b64() -> str:
 def valid_values() -> dict[str, object]:
     return {
         "auth_jwt_public_key_b64": public_key_b64(),
-        "auth_jwt_issuer": "trialscribe-auth",
-        "auth_jwt_audience": "trialscribe-api",
+        "auth_jwt_issuer": "auth-service",
+        "auth_jwt_audience": "app-api",
         "user_invitation_ttl_seconds": 604800,
         "user_invitation_accept_url": "https://app.example.com/invitations/accept",
     }
@@ -70,5 +70,5 @@ def test_settings_load_the_documented_environment(monkeypatch: pytest.MonkeyPatc
 
     settings = UserSettings()
 
-    assert settings.auth_jwt_issuer == "trialscribe-auth"
+    assert settings.auth_jwt_issuer == "auth-service"
     assert settings.user_invitation_ttl_seconds == 604800

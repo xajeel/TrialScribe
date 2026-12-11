@@ -9,24 +9,24 @@ import pytest
 from prometheus_client import REGISTRY, generate_latest
 from pydantic import BaseModel
 
-from trialscribe_events.config import EventBusSettings
-from trialscribe_events.consumer import EventConsumer
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.registry import EventRegistry
-from trialscribe_events.utils.enum import DeadLetterReason
-from trialscribe_events.utils.exceptions import EventPublishError, UnknownEventTypeError
+from app_events.config import EventBusSettings
+from app_events.consumer import EventConsumer
+from app_events.envelope import EventEnvelope
+from app_events.registry import EventRegistry
+from app_events.utils.enum import DeadLetterReason
+from app_events.utils.exceptions import EventPublishError, UnknownEventTypeError
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000002")
 CORRELATION_ID = UUID("00000000-0000-4000-8000-000000000003")
 OCCURRED_AT = datetime(2026, 8, 8, 12, 30, 0, tzinfo=UTC)
-TOPIC = "trialscribe.job.v1"
+TOPIC = "app.job.v1"
 CLAIMED = UUID("00000000-0000-4000-8000-000000000004")
 
 
 def _consumed(event_type: str, result: str) -> float:
     return (
         REGISTRY.get_sample_value(
-            "trialscribe_events_consumed_total",
+            "app_events_consumed_total",
             {"event_type": event_type, "result": result},
         )
         or 0.0
@@ -353,7 +353,7 @@ def test_start_subscribes_to_every_registered_topic_and_stop_closes_it() -> None
 
     assert kafka.started is True
     assert kafka.stopped is True
-    assert consumer._registry.topics("trialscribe") == (TOPIC,)
+    assert consumer._registry.topics("app") == (TOPIC,)
 
 
 def test_an_unreadable_record_we_cannot_set_aside_is_never_committed() -> None:

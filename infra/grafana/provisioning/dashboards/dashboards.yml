@@ -1,9 +1,9 @@
 apiVersion: 1
 
 providers:
-  - name: trialscribe
+  - name: app
     orgId: 1
-    folder: TrialScribe
+    folder: ClinQ
     type: file
     disableDeletion: false
     updateIntervalSeconds: 30

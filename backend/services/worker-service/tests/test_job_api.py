@@ -9,14 +9,14 @@ from uuid import UUID, uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from trialscribe_events.contracts.job import register_job_events
-from trialscribe_events.config import EventBusSettings
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.models.outbox_event import OutboxEvent
-from trialscribe_events.registry import EventRegistry
+from app_events.contracts.job import register_job_events
+from app_events.config import EventBusSettings
+from app_events.envelope import EventEnvelope
+from app_events.models.outbox_event import OutboxEvent
+from app_events.registry import EventRegistry
 
-from trialscribe_worker.api.app import app
-from trialscribe_worker.api.dependencies import (
+from worker_service.api.app import app
+from worker_service.api.dependencies import (
     get_database_runtime,
     get_event_settings,
     get_now,
@@ -24,19 +24,19 @@ from trialscribe_worker.api.dependencies import (
     get_progress_store,
     get_registry,
 )
-from trialscribe_worker.models.job import Job
-from trialscribe_worker.providers.model_catalog import cost_micros
-from trialscribe_worker.repositories.generation_outcomes import GenerationAttemptOutcome
-from trialscribe_worker.repositories.job_progress import JobProgressStore
-from trialscribe_worker.repositories.jobs import JobRepository
-from trialscribe_worker.repositories.provider_calls import ProviderCallListRecord
-from trialscribe_worker.utils.constant import (
+from worker_service.models.job import Job
+from worker_service.providers.model_catalog import cost_micros
+from worker_service.repositories.generation_outcomes import GenerationAttemptOutcome
+from worker_service.repositories.job_progress import JobProgressStore
+from worker_service.repositories.jobs import JobRepository
+from worker_service.repositories.provider_calls import ProviderCallListRecord
+from worker_service.utils.constant import (
     EXPORT_PROTOCOL_KIND,
     GENERATE_SECTIONS_KIND,
     PRICING_VERSION_DEFAULT,
     VALIDATE_READINESS_KIND,
 )
-from trialscribe_worker.utils.enum import JobKind, JobStatus, ProviderOperation, ProviderOutcome
+from worker_service.utils.enum import JobKind, JobStatus, ProviderOperation, ProviderOutcome
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000041")
 ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000042")
@@ -46,8 +46,8 @@ CITE_ID = UUID("00000000-0000-4000-8000-000000000045")
 NOW = datetime(2026, 8, 9, 12, 0, 0, tzinfo=UTC)
 TTL_SECONDS = 3600
 HEADERS = {
-    "X-TrialScribe-Account-ID": str(ACCOUNT_ID),
-    "X-TrialScribe-Organization-ID": str(ORGANIZATION_ID),
+    "X-Internal-Account-ID": str(ACCOUNT_ID),
+    "X-Internal-Organization-ID": str(ORGANIZATION_ID),
 }
 
 
@@ -356,27 +356,27 @@ def api(monkeypatch: pytest.MonkeyPatch) -> Iterator[dict[str, Any]]:
     FakeProtocolExportRepository.rows = []
     FakeProtocolExportRepository.files = {}
     monkeypatch.setattr(
-        "trialscribe_worker.api.jobs.JobRepository",
+        "worker_service.api.jobs.JobRepository",
         FakeJobRepository,
     )
     monkeypatch.setattr(
-        "trialscribe_worker.api.jobs.GenerationOutcomeRepository",
+        "worker_service.api.jobs.GenerationOutcomeRepository",
         FakeGenerationOutcomeRepository,
     )
     monkeypatch.setattr(
-        "trialscribe_worker.api.jobs.ProviderCallRepository",
+        "worker_service.api.jobs.ProviderCallRepository",
         FakeProviderCallRepository,
     )
     monkeypatch.setattr(
-        "trialscribe_worker.api.jobs.ProtocolReadinessRepository",
+        "worker_service.api.jobs.ProtocolReadinessRepository",
         FakeProtocolReadinessRepository,
     )
     monkeypatch.setattr(
-        "trialscribe_worker.api.jobs.ProtocolExportRepository",
+        "worker_service.api.jobs.ProtocolExportRepository",
         FakeProtocolExportRepository,
     )
     monkeypatch.setattr(
-        "trialscribe_worker.api.jobs.OutboxRepository",
+        "worker_service.api.jobs.OutboxRepository",
         FakeOutbox,
     )
     client_store = FakeKeyValueStore()
@@ -437,7 +437,7 @@ def test_a_requested_job_can_be_read_back_with_its_live_progress(
         json={"kind": "probe"},
         headers=HEADERS,
     ).json()
-    api["store"].values[f"trialscribe:job:progress:{created['id']}"] = "35"
+    api["store"].values[f"app:job:progress:{created['id']}"] = "35"
 
     response = api["client"].get(f"/jobs/{created['id']}", headers=HEADERS)
 
@@ -561,7 +561,7 @@ def test_a_request_without_organization_context_is_refused(
     response = api["client"].post(
         "/jobs",
         json={"kind": "probe"},
-        headers={"X-TrialScribe-Account-ID": str(ACCOUNT_ID)},
+        headers={"X-Internal-Account-ID": str(ACCOUNT_ID)},
     )
 
     assert response.status_code == 422
@@ -574,7 +574,7 @@ def test_a_request_without_account_context_is_unauthenticated(
     response = api["client"].post(
         "/jobs",
         json={"kind": "probe"},
-        headers={"X-TrialScribe-Organization-ID": str(ORGANIZATION_ID)},
+        headers={"X-Internal-Organization-ID": str(ORGANIZATION_ID)},
     )
 
     assert response.status_code == 401
@@ -615,8 +615,8 @@ def test_attempts_for_another_organization_are_not_found(api: dict[str, Any]) ->
     response = api["client"].get(
         f"/jobs/{created['id']}/attempts",
         headers={
-            "X-TrialScribe-Account-ID": str(ACCOUNT_ID),
-            "X-TrialScribe-Organization-ID": str(OTHER_ORGANIZATION_ID),
+            "X-Internal-Account-ID": str(ACCOUNT_ID),
+            "X-Internal-Organization-ID": str(OTHER_ORGANIZATION_ID),
         },
     )
 
@@ -861,8 +861,8 @@ def test_usage_for_another_organization_is_not_found(api: dict[str, Any]) -> Non
         "/jobs/usage",
         params={"conversation_id": str(CONVERSATION_ID)},
         headers={
-            "X-TrialScribe-Account-ID": str(ACCOUNT_ID),
-            "X-TrialScribe-Organization-ID": str(OTHER_ORGANIZATION_ID),
+            "X-Internal-Account-ID": str(ACCOUNT_ID),
+            "X-Internal-Organization-ID": str(OTHER_ORGANIZATION_ID),
         },
     )
 
@@ -1027,8 +1027,8 @@ def test_other_organization_cannot_list_or_download_exports(
         b"PK secret",
     )
     foreign = {
-        "X-TrialScribe-Account-ID": str(ACCOUNT_ID),
-        "X-TrialScribe-Organization-ID": str(OTHER_ORGANIZATION_ID),
+        "X-Internal-Account-ID": str(ACCOUNT_ID),
+        "X-Internal-Organization-ID": str(OTHER_ORGANIZATION_ID),
     }
 
     listed = api["client"].get(

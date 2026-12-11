@@ -5,14 +5,14 @@ from uuid import UUID
 
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_worker.models.job import Job
-from trialscribe_worker.repositories.job_progress import JobProgressStore
-from trialscribe_worker.repositories.jobs import JobRepository
-from trialscribe_worker.utils.constant import (
+from worker_service.models.job import Job
+from worker_service.repositories.job_progress import JobProgressStore
+from worker_service.repositories.jobs import JobRepository
+from worker_service.utils.constant import (
     JOB_CANCEL_KEY_PREFIX,
     JOB_PROGRESS_KEY_PREFIX,
 )
-from trialscribe_worker.utils.enum import JobErrorCode, JobStatus
+from worker_service.utils.enum import JobErrorCode, JobStatus
 
 JOB_ID = UUID("00000000-0000-4000-8000-000000000021")
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000022")
@@ -130,9 +130,9 @@ def test_a_stop_request_is_visible_until_the_job_state_is_cleared() -> None:
 def test_claiming_a_job_names_every_status_it_is_willing_to_take_over() -> None:
     sql = capture(lambda repository: repository.claim(JOB_ID, NOW))
 
-    assert "UPDATE trialscribe.jobs" in sql
+    assert "UPDATE app.jobs" in sql
     assert "status IN" in sql
-    assert "attempt=(trialscribe.jobs.attempt + " in sql
+    assert "attempt=(app.jobs.attempt + " in sql
     assert "RETURNING" in sql
 
 
@@ -147,17 +147,17 @@ def test_finishing_a_job_only_ever_replaces_a_running_one() -> None:
         )
     )
 
-    assert "WHERE trialscribe.jobs.id = " in sql
-    assert "trialscribe.jobs.status = " in sql
-    assert "greatest(trialscribe.jobs.progress" in sql
-    assert "RETURNING trialscribe.jobs.id" in sql
+    assert "WHERE app.jobs.id = " in sql
+    assert "app.jobs.status = " in sql
+    assert "greatest(app.jobs.progress" in sql
+    assert "RETURNING app.jobs.id" in sql
 
 
 def test_recording_progress_can_never_lower_it_and_returns_the_stop_stamp() -> None:
     sql = capture(lambda repository: repository.record_progress(JOB_ID, 30))
 
-    assert "greatest(trialscribe.jobs.progress" in sql
-    assert "RETURNING trialscribe.jobs.cancel_requested_at" in sql
+    assert "greatest(app.jobs.progress" in sql
+    assert "RETURNING app.jobs.cancel_requested_at" in sql
     assert "status" not in sql.split("WHERE")[-1]
 
 
@@ -165,7 +165,7 @@ def test_marking_a_job_for_retry_only_applies_to_a_running_one() -> None:
     sql = capture(lambda repository: repository.mark_retrying(JOB_ID, NOW))
 
     assert "SET status=" in sql
-    assert "RETURNING trialscribe.jobs.id" in sql
+    assert "RETURNING app.jobs.id" in sql
 
 
 def test_cancelling_a_waiting_job_is_scoped_to_its_own_organization() -> None:
@@ -173,7 +173,7 @@ def test_cancelling_a_waiting_job_is_scoped_to_its_own_organization() -> None:
         lambda repository: repository.cancel_queued(ORGANIZATION_ID, JOB_ID, NOW)
     )
 
-    assert "trialscribe.jobs.organization_id = " in sql
+    assert "app.jobs.organization_id = " in sql
     assert "finished_at=" in sql
     assert "error_code=" in sql
 
@@ -184,7 +184,7 @@ def test_requesting_a_stop_never_touches_a_job_that_already_finished() -> None:
     )
 
     assert "status NOT IN" in sql
-    assert "coalesce(trialscribe.jobs.cancel_requested_at" in sql
+    assert "coalesce(app.jobs.cancel_requested_at" in sql
 
 
 def test_the_terminal_error_codes_are_the_ones_the_table_accepts() -> None:

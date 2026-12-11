@@ -52,13 +52,13 @@ def upgrade() -> None:
             name=op.f("ck_event_outbox_attempts_nonnegative"),
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_event_outbox")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_event_outbox_unpublished",
         "event_outbox",
         ["created_at", "id"],
-        schema="trialscribe",
+        schema="app",
         postgresql_where=sa.text("published_at IS NULL"),
     )
 
@@ -67,6 +67,6 @@ def downgrade() -> None:
     op.drop_index(
         "ix_event_outbox_unpublished",
         table_name="event_outbox",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("event_outbox", schema="trialscribe")
+    op.drop_table("event_outbox", schema="app")

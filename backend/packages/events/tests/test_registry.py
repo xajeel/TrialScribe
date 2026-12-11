@@ -4,9 +4,9 @@ from uuid import UUID
 import pytest
 from pydantic import BaseModel, ConfigDict
 
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_events.registry import EventRegistry, dead_letter_topic, topic_for
-from trialscribe_events.utils.exceptions import (
+from app_events.envelope import EventEnvelope
+from app_events.registry import EventRegistry, dead_letter_topic, topic_for
+from app_events.utils.exceptions import (
     EventContractError,
     EventRegistrationError,
     UnknownEventTypeError,
@@ -35,8 +35,8 @@ def registry_with_job_requested() -> EventRegistry:
 
 
 def test_topic_names_carry_prefix_domain_and_major_version() -> None:
-    assert topic_for("trialscribe", "job", 1) == "trialscribe.job.v1"
-    assert dead_letter_topic("trialscribe.job.v1") == "trialscribe.job.v1.dlq"
+    assert topic_for("app", "job", 1) == "app.job.v1"
+    assert dead_letter_topic("app.job.v1") == "app.job.v1.dlq"
 
 
 def test_registering_the_same_type_and_version_twice_is_rejected() -> None:
@@ -63,9 +63,9 @@ def test_topics_are_sorted_and_deduplicated() -> None:
     registry.register("job.generation.succeeded", 1, "job", OtherPayload)
     registry.register("document.ingestion.requested", 1, "document", OtherPayload)
 
-    assert registry.topics("trialscribe") == (
-        "trialscribe.document.v1",
-        "trialscribe.job.v1",
+    assert registry.topics("app") == (
+        "app.document.v1",
+        "app.job.v1",
     )
 
 
@@ -88,7 +88,7 @@ def test_build_then_decode_round_trips_the_payload() -> None:
     assert envelope.event_version == 1
     assert envelope.organization_id == ORGANIZATION_ID
     assert envelope.occurred_at == OCCURRED_AT
-    assert registry.topic_of("trialscribe", envelope) == "trialscribe.job.v1"
+    assert registry.topic_of("app", envelope) == "app.job.v1"
     assert isinstance(decoded, JobRequested)
     assert decoded.job_id == "job-1"
     assert decoded.section_code == "6.1"
@@ -177,4 +177,4 @@ def test_topic_of_rejects_an_envelope_this_registry_does_not_know() -> None:
     )
 
     with pytest.raises(UnknownEventTypeError):
-        registry.topic_of("trialscribe", envelope)
+        registry.topic_of("app", envelope)

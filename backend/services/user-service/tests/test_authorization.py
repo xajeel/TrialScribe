@@ -3,8 +3,8 @@ from uuid import UUID
 
 import pytest
 
-from trialscribe_user.models.membership import Membership, MembershipRole
-from trialscribe_user.services.authorization import (
+from user_service.models.membership import Membership, MembershipRole
+from user_service.services.authorization import (
     AuthorizationService,
     OrganizationAction,
     OrganizationNotFoundError,

@@ -4,11 +4,11 @@ from uuid import UUID, uuid4
 
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_worker.models.section_generation_attempt import SectionGenerationAttempt
-from trialscribe_worker.repositories.section_generation_attempts import (
+from worker_service.models.section_generation_attempt import SectionGenerationAttempt
+from worker_service.repositories.section_generation_attempts import (
     SectionGenerationAttemptRepository,
 )
-from trialscribe_worker.utils.enum import GenerationAttemptStatus
+from worker_service.utils.enum import GenerationAttemptStatus
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000801")
 CONVERSATION_ID = UUID("00000000-0000-4000-8000-000000000802")

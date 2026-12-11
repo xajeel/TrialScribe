@@ -4,13 +4,13 @@ from uuid import UUID, uuid4
 
 from docx import Document
 
-from trialscribe_worker.models.evidence_chunk import EvidenceChunk
-from trialscribe_worker.models.m11_section_record import M11SectionListRecord
-from trialscribe_worker.services.protocol_docx import (
+from worker_service.models.evidence_chunk import EvidenceChunk
+from worker_service.models.m11_section_record import M11SectionListRecord
+from worker_service.services.protocol_docx import (
     build_protocol_docx,
     export_filename,
 )
-from trialscribe_worker.utils.constant import (
+from worker_service.utils.constant import (
     EXPORT_SCOPE_DONE_ONLY,
     EXPORT_SCOPE_INCLUDE_DRAFTS,
     M11_SECTION_DONE_STATUS,

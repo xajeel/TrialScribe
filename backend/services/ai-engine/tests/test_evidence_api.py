@@ -5,19 +5,19 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from trialscribe_ai.api import evidence as routes
-from trialscribe_ai.api.app import app
-from trialscribe_ai.api.dependencies import (
+from ai_engine.api import evidence as routes
+from ai_engine.api.app import app
+from ai_engine.api.dependencies import (
     get_current_account_id,
     get_current_organization_id,
     get_database_runtime,
 )
-from trialscribe_ai.models.evidence_chunk import EvidenceChunk
-from trialscribe_ai.utils.constant import (
+from ai_engine.models.evidence_chunk import EvidenceChunk
+from ai_engine.utils.constant import (
     INVALID_EVIDENCE_IDS_DETAIL,
     MAX_EVIDENCE_CHUNK_IDS,
 )
-from trialscribe_ai.utils.exceptions import (
+from ai_engine.utils.exceptions import (
     ConversationNotFoundError,
     InvalidEvidenceRequestError,
 )

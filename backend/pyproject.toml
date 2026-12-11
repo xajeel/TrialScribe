@@ -1,9 +1,9 @@
 [project]
-name = "trialscribe-backend"
+name = "app-backend"
 version = "0.1.0"
-description = "TrialScribe backend — uv workspace root for all Python services"
+description = "ClinQ Reports backend — uv workspace root for all Python services"
 requires-python = ">=3.12,<3.13"
-dependencies = ["trialscribe-database"]
+dependencies = ["app-database"]
 
 [dependency-groups]
 dev = ["ruff>=0.4", "pytest>=8"]
@@ -27,6 +27,6 @@ members = [
 ]
 
 [tool.uv.sources]
-trialscribe-database = { workspace = true }
-trialscribe-events = { workspace = true }
-trialscribe-observability = { workspace = true }
+app-database = { workspace = true }
+app-events = { workspace = true }
+app-observability = { workspace = true }

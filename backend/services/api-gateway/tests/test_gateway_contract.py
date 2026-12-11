@@ -13,16 +13,16 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
-from trialscribe_gateway.api.app import create_app
-from trialscribe_gateway.config import GatewaySettings
+from gateway.api.app import create_app
+from gateway.config import GatewaySettings
 
-gateway_app_module = importlib.import_module("trialscribe_gateway.api.app")
+gateway_app_module = importlib.import_module("gateway.api.app")
 
 ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000081")
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000082")
 SUPPLIED_REQUEST_ID = UUID("00000000-0000-4000-8000-000000000083")
-INTERNAL_ACCOUNT_HEADER = "X-TrialScribe-Account-ID"
-INTERNAL_ORGANIZATION_HEADER = "X-TrialScribe-Organization-ID"
+INTERNAL_ACCOUNT_HEADER = "X-Internal-Account-ID"
+INTERNAL_ORGANIZATION_HEADER = "X-Internal-Organization-ID"
 
 
 class ChunkStream(httpx.AsyncByteStream):
@@ -50,8 +50,8 @@ def settings_and_token() -> tuple[GatewaySettings, str]:
         gateway_upstream_write_timeout_seconds=60,
         gateway_upstream_pool_timeout_seconds=2,
         auth_jwt_public_key_b64=base64.b64encode(public_key).decode(),
-        auth_jwt_issuer="trialscribe-auth",
-        auth_jwt_audience="trialscribe-api",
+        auth_jwt_issuer="auth-service",
+        auth_jwt_audience="app-api",
         redis_url="redis://:test-password@localhost:6379/0",
     )
     now = datetime.now(UTC)

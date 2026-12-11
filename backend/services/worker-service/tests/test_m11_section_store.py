@@ -6,8 +6,8 @@ from uuid import UUID
 
 from sqlalchemy.dialects import postgresql
 
-from trialscribe_worker.repositories.conversation_memory import ConversationMemoryStore
-from trialscribe_worker.repositories.m11_sections import M11SectionStore
+from worker_service.repositories.conversation_memory import ConversationMemoryStore
+from worker_service.repositories.m11_sections import M11SectionStore
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000701")
 CONVERSATION_ID = UUID("00000000-0000-4000-8000-000000000702")
@@ -42,7 +42,7 @@ def test_get_scoped_sql_names_both_tenant_columns() -> None:
     except _Captured:
         pass
     sql = compiled(session.statements[0])
-    assert "trialscribe.m11_sections" in sql
+    assert "app.m11_sections" in sql
     assert "organization_id" in sql
     assert "conversation_id" in sql
     assert session.parameters[0]["organization_id"] == ORGANIZATION_ID
@@ -98,11 +98,11 @@ def test_revise_draft_sql_updates_activity_and_inserts_revision() -> None:
     update_sql = compiled(session.statements[0])
     activity_sql = compiled(session.statements[1])
     assert "update" in update_sql
-    assert "trialscribe.m11_sections" in update_sql
+    assert "app.m11_sections" in update_sql
     assert "organization_id" in update_sql
     assert "conversation_id" in update_sql
     assert "last_activity_at" in activity_sql
-    assert "trialscribe.conversations" in activity_sql
+    assert "app.conversations" in activity_sql
     assert "organization_id" in activity_sql
     assert "conversation_id" in activity_sql
     insert_sql = compiled(session.statements[2])
@@ -166,7 +166,7 @@ def test_recent_memory_sql_names_both_tenant_columns() -> None:
     except _Captured:
         pass
     sql = compiled(session.statements[0])
-    assert "trialscribe.conversation_messages" in sql
+    assert "app.conversation_messages" in sql
     assert "organization_id" in sql
     assert "conversation_id" in sql
     assert "sequence" in sql
@@ -180,7 +180,7 @@ def test_list_scoped_sql_names_both_tenant_columns() -> None:
     except _Captured:
         pass
     sql = compiled(session.statements[0])
-    assert "trialscribe.m11_sections" in sql
+    assert "app.m11_sections" in sql
     assert "organization_id" in sql
     assert "conversation_id" in sql
     assert "position" in sql
@@ -190,8 +190,8 @@ def test_list_scoped_sql_names_both_tenant_columns() -> None:
 
 
 def test_store_modules_do_not_import_ai_engine() -> None:
-    root = Path(__file__).resolve().parents[1] / "trialscribe_worker" / "repositories"
-    assert "trialscribe_ai" not in (root / "m11_sections.py").read_text(encoding="utf-8")
-    assert "trialscribe_ai" not in (root / "conversation_memory.py").read_text(
+    root = Path(__file__).resolve().parents[1] / "worker_service" / "repositories"
+    assert "ai_engine" not in (root / "m11_sections.py").read_text(encoding="utf-8")
+    assert "ai_engine" not in (root / "conversation_memory.py").read_text(
         encoding="utf-8"
     )

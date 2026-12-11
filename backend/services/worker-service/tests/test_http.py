@@ -1,6 +1,6 @@
 from urllib.parse import quote
 
-from trialscribe_worker.utils.http import attachment_content_disposition
+from worker_service.utils.http import attachment_content_disposition
 
 
 def test_unicode_filename_uses_rfc5987_parameter() -> None:

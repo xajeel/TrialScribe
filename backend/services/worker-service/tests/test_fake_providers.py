@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from trialscribe_worker.providers.fake import (
+from worker_service.providers.fake import (
     FAKE_CHAT_INPUT_TOKENS,
     FAKE_CHAT_OUTPUT_TOKENS,
     FakeChatProvider,
@@ -12,14 +12,14 @@ from trialscribe_worker.providers.fake import (
     FakeFault,
     fake_vector_for,
 )
-from trialscribe_worker.providers.types import (
+from worker_service.providers.types import (
     ChatMessage,
     ChatRequest,
     EmbeddingRequest,
 )
-from trialscribe_worker.utils.constant import DEFAULT_EMBEDDING_DIMENSIONS
-from trialscribe_worker.utils.enum import ProviderOutcome
-from trialscribe_worker.utils.exceptions import (
+from worker_service.utils.constant import DEFAULT_EMBEDDING_DIMENSIONS
+from worker_service.utils.enum import ProviderOutcome
+from worker_service.utils.exceptions import (
     ProviderConfigError,
     ProviderRateLimitedError,
     ProviderTimeoutError,

@@ -20,7 +20,7 @@ INTEGRATION_TESTS = (
     "services/worker-service/tests/test_web_research_integration.py",
     "services/worker-service/tests/test_generate_sections_integration.py",
 )
-COORDINATOR_PROBE_GROUP = "trialscribe-ai-runtime-coordinator-readiness"
+COORDINATOR_PROBE_GROUP = "app-ai-runtime-coordinator-readiness"
 COORDINATOR_ATTEMPTS = 30
 COORDINATOR_RETRY_SECONDS = 2.0
 
@@ -167,7 +167,7 @@ def migrate(environment: dict[str, str], redactions: tuple[str, ...]) -> None:
             "run",
             "--frozen",
             "--package",
-            "trialscribe-database",
+            "app-database",
             "alembic",
             "-c",
             "packages/database/alembic.ini",
@@ -187,7 +187,7 @@ def run_integration_tests(environment: dict[str, str], redactions: tuple[str, ..
             "run",
             "--frozen",
             "--package",
-            "trialscribe-worker",
+            "worker-service",
             "pytest",
             *INTEGRATION_TESTS,
             "-q",
@@ -209,11 +209,11 @@ def run_checks(project: ComposeProject) -> None:
         REDIS_URL=redis_url,
         EVENTS_BOOTSTRAP_SERVERS=broker_address(project),
         CHROMA_URL=chroma_url(project),
-        TRIALSCRIBE_AI_RUNTIME_INTEGRATION="1",
+        APP_AI_RUNTIME_INTEGRATION="1",
         WORKER_CHAT_PROVIDER="fake",
         WORKER_EMBEDDING_PROVIDER="fake",
         COMPOSE_PROJECT_NAME=project.project_name,
-        TRIALSCRIBE_COMPOSE_FILES=",".join(project.compose_files),
+        APP_COMPOSE_FILES=",".join(project.compose_files),
     )
 
     migrate(environment, redactions)

@@ -3,7 +3,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from trialscribe_auth.api.app import app
+from auth_service.api.app import app
 
 client = TestClient(app)
 

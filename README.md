@@ -1,12 +1,12 @@
-# TrialScribe
+# ClinQ Reports
 
 ### ICH M11 Clinical Trial Protocol & Report Generation from Trial Data
 
 <p align="center">
-  <img src="docs/assets/homepage.png" alt="TrialScribe landing page" width="900">
+  <img src="docs/assets/homepage.png" alt="ClinQ Reports landing page" width="900">
 </p>
 
-TrialScribe is a production-grade, multi-tenant SaaS platform that helps clinical research
+ClinQ Reports is a production-grade, multi-tenant SaaS platform that helps clinical research
 teams draft **ICH M11–compliant clinical trial protocol sections** directly from trial data,
 uploaded source documents, and external literature. Every AI-drafted claim is grounded in a
 traceable citation — an uploaded document passage, a PubMed result, or a vetted web source —
@@ -33,7 +33,7 @@ Word (DOCX) deliverable.
 ## System architecture
 
 <p align="center">
-  <img src="docs/assets/architecture-diagram.png" alt="TrialScribe system architecture diagram" width="900">
+  <img src="docs/assets/architecture-diagram.png" alt="ClinQ Reports system architecture diagram" width="900">
 </p>
 
 Request flow: the authoring workspace calls the API gateway, which authenticates and routes

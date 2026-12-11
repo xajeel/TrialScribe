@@ -1,6 +1,6 @@
 {
-  "uid": "trialscribe-events",
-  "title": "TrialScribe Kafka events",
+  "uid": "app-events",
+  "title": "ClinQ Kafka events",
   "schemaVersion": 39,
   "version": 1,
   "timezone": "browser",
@@ -15,7 +15,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(trialscribe_events_consumed_total{result=\"dead_letter\"}[5m])) by (event_type)"
+          "expr": "sum(rate(app_events_consumed_total{result=\"dead_letter\"}[5m])) by (event_type)"
         }
       ]
     },
@@ -28,7 +28,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(trialscribe_events_consumed_total[5m])) by (event_type, result)"
+          "expr": "sum(rate(app_events_consumed_total[5m])) by (event_type, result)"
         }
       ]
     }

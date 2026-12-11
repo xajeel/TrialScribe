@@ -4,11 +4,11 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from trialscribe_auth.models.account import Account
-from trialscribe_auth.repositories.accounts import DuplicateAccountError
-from trialscribe_auth.schemas.account import AccountResponse, RegisterRequest
-from trialscribe_auth.security.passwords import dummy_verify, hash_password, verify_password
-from trialscribe_auth.services.accounts import (
+from auth_service.models.account import Account
+from auth_service.repositories.accounts import DuplicateAccountError
+from auth_service.schemas.account import AccountResponse, RegisterRequest
+from auth_service.security.passwords import dummy_verify, hash_password, verify_password
+from auth_service.services.accounts import (
     AccountConflictError,
     AccountService,
     InvalidAccountInput,

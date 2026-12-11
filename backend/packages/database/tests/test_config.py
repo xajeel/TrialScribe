@@ -1,11 +1,11 @@
 import pytest
 from pydantic import ValidationError
 
-from trialscribe_db.config import DatabaseSettings
+from app_db.config import DatabaseSettings
 
 
 def test_loads_valid_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
-    database_url = "postgresql+psycopg://trialscribe:local-password@localhost:5432/trialscribe"
+    database_url = "postgresql+psycopg://app:local-password@localhost:5432/app"
     monkeypatch.setenv("DATABASE_URL", database_url)
 
     settings = DatabaseSettings()
@@ -26,9 +26,9 @@ def test_requires_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.parametrize(
     "database_url",
     [
-        "postgresql+asyncpg://trialscribe:do-not-print@localhost/trialscribe",
+        "postgresql+asyncpg://app:do-not-print@localhost/app",
         "sqlite:///do-not-print.db",
-        "postgresql+psycopg://trialscribe:do-not-print@",
+        "postgresql+psycopg://app:do-not-print@",
         "not-a-url-do-not-print",
     ],
 )

@@ -1,6 +1,6 @@
 import pytest
 
-from trialscribe_worker.config import WorkerSettings
+from worker_service.config import WorkerSettings
 
 
 def test_jobs_metrics_port_defaults_to_8006(monkeypatch: pytest.MonkeyPatch) -> None:

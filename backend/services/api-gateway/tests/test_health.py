@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from trialscribe_gateway.api.app import app
+from gateway.api.app import app
 
 client = TestClient(app)
 

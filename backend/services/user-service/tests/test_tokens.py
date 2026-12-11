@@ -7,8 +7,8 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from trialscribe_user.config import UserSettings
-from trialscribe_user.security.tokens import (
+from user_service.config import UserSettings
+from user_service.security.tokens import (
     AccessTokenVerifier,
     InvalidAccessTokenError,
 )
@@ -25,8 +25,8 @@ def verifier_context() -> tuple[AccessTokenVerifier, Ed25519PrivateKey]:
     )
     settings = UserSettings(
         auth_jwt_public_key_b64=base64.b64encode(public_key).decode(),
-        auth_jwt_issuer="trialscribe-auth",
-        auth_jwt_audience="trialscribe-api",
+        auth_jwt_issuer="auth-service",
+        auth_jwt_audience="app-api",
         user_invitation_ttl_seconds=604800,
         user_invitation_accept_url="https://app.example.com/invitations/accept",
     )
@@ -36,8 +36,8 @@ def verifier_context() -> tuple[AccessTokenVerifier, Ed25519PrivateKey]:
 def payload(**overrides: object) -> dict[str, object]:
     claims: dict[str, object] = {
         "sub": str(ACCOUNT_ID),
-        "iss": "trialscribe-auth",
-        "aud": "trialscribe-api",
+        "iss": "auth-service",
+        "aud": "app-api",
         "iat": NOW,
         "nbf": NOW,
         "exp": NOW + timedelta(minutes=15),

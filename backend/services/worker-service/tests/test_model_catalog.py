@@ -2,15 +2,15 @@ from uuid import UUID
 
 import pytest
 
-from trialscribe_worker.config import WorkerSecretSettings, WorkerSettings
-from trialscribe_worker.providers.model_catalog import cost_micros
-from trialscribe_worker.utils.constant import (
+from worker_service.config import WorkerSecretSettings, WorkerSettings
+from worker_service.providers.model_catalog import cost_micros
+from worker_service.utils.constant import (
     DEFAULT_CHAT_PROVIDER,
     DEFAULT_CHROMA_URL,
     DEFAULT_DEEPSEEK_BASE_URL,
     PRICING_VERSION_DEFAULT,
 )
-from trialscribe_worker.utils.exceptions import ProviderConfigError
+from worker_service.utils.exceptions import ProviderConfigError
 
 
 def test_fake_chat_probe_tokens_cost_two_micros() -> None:
@@ -79,7 +79,7 @@ def test_settings_default_to_fake_providers(monkeypatch: pytest.MonkeyPatch) -> 
 def test_chat_request_rejects_an_empty_idempotency_key() -> None:
     from pydantic import ValidationError
 
-    from trialscribe_worker.providers.types import ChatRequest
+    from worker_service.providers.types import ChatRequest
 
     try:
         ChatRequest(

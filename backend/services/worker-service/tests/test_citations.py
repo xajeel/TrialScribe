@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from trialscribe_worker.retrieval.citations import (
+from worker_service.retrieval.citations import (
     apply_citations,
     number_citations,
     parse_cite_ids,

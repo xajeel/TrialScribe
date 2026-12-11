@@ -3,17 +3,17 @@ import importlib.util
 from pathlib import Path
 from uuid import UUID, uuid4
 
-from trialscribe_worker.config import WorkerSettings
-from trialscribe_worker.providers.fake import FakeChatProvider, FakeEmbeddingProvider, fake_vector_for
-from trialscribe_worker.providers.gateway import MemoryUsageRecorder, ProviderGateway
-from trialscribe_worker.retrieval.chroma_index import ChromaIndex, EvidenceIndex, collection_name
-from trialscribe_worker.retrieval.retriever import ConversationRetriever
-from trialscribe_worker.utils.constant import (
+from worker_service.config import WorkerSettings
+from worker_service.providers.fake import FakeChatProvider, FakeEmbeddingProvider, fake_vector_for
+from worker_service.providers.gateway import MemoryUsageRecorder, ProviderGateway
+from worker_service.retrieval.chroma_index import ChromaIndex, EvidenceIndex, collection_name
+from worker_service.retrieval.retriever import ConversationRetriever
+from worker_service.utils.constant import (
     DEFAULT_EMBEDDING_DIMENSIONS,
     DEFAULT_EMBEDDING_MODEL,
     EVIDENCE_SOURCE_RESEARCH_DOCUMENT,
 )
-from trialscribe_worker.utils.exceptions import ProviderConfigError
+from worker_service.utils.exceptions import ProviderConfigError
 
 _HELPERS = importlib.util.spec_from_file_location(
     "rag_evidence_index_helpers",

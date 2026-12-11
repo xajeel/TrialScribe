@@ -1,6 +1,6 @@
 {
-  "uid": "trialscribe-jobs",
-  "title": "TrialScribe jobs",
+  "uid": "app-jobs",
+  "title": "ClinQ jobs",
   "schemaVersion": 39,
   "version": 1,
   "timezone": "browser",
@@ -15,7 +15,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(trialscribe_jobs_total{outcome=\"failed\"}[5m])) by (kind)"
+          "expr": "sum(rate(app_jobs_total{outcome=\"failed\"}[5m])) by (kind)"
         }
       ]
     },
@@ -28,7 +28,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(trialscribe_jobs_total[5m])) by (kind, outcome)"
+          "expr": "sum(rate(app_jobs_total[5m])) by (kind, outcome)"
         }
       ]
     }

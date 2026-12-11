@@ -1,7 +1,7 @@
 from sqlalchemy import DateTime, ForeignKeyConstraint, UniqueConstraint
 
-from trialscribe_auth.models.account import Account
-from trialscribe_auth.models.session import AuthSession, RefreshToken
+from auth_service.models.account import Account
+from auth_service.models.session import AuthSession, RefreshToken
 
 
 def constraint_names(model: type[Account | AuthSession | RefreshToken]) -> set[str]:
@@ -15,7 +15,7 @@ def constraint_names(model: type[Account | AuthSession | RefreshToken]) -> set[s
 def test_account_is_global_unique_and_credential_safe() -> None:
     columns = Account.__table__.columns
 
-    assert Account.__table__.schema == "trialscribe"
+    assert Account.__table__.schema == "app"
     assert columns.email.nullable is False
     assert columns.password_hash.nullable is False
     assert columns.is_active.nullable is False
@@ -34,7 +34,7 @@ def test_auth_session_has_device_lifecycle_and_account_cascade() -> None:
     assert columns.revoked_at.nullable is True
     assert isinstance(columns.expires_at.type, DateTime)
     assert columns.expires_at.type.timezone is True
-    assert foreign_key.target_fullname == "trialscribe.accounts.id"
+    assert foreign_key.target_fullname == "app.accounts.id"
     assert foreign_key.ondelete == "CASCADE"
     assert "ix_auth_sessions_account_id" in {index.name for index in AuthSession.__table__.indexes}
 
@@ -48,9 +48,9 @@ def test_refresh_token_stores_only_hash_and_rotation_metadata() -> None:
     assert columns.consumed_at.nullable is True
     assert columns.replacement_token_id.nullable is True
     assert "uq_refresh_tokens_token_hash" in constraint_names(RefreshToken)
-    assert session_key.target_fullname == "trialscribe.auth_sessions.id"
+    assert session_key.target_fullname == "app.auth_sessions.id"
     assert session_key.ondelete == "CASCADE"
-    assert replacement_key.target_fullname == "trialscribe.refresh_tokens.id"
+    assert replacement_key.target_fullname == "app.refresh_tokens.id"
     assert replacement_key.ondelete == "SET NULL"
     assert "refresh_token" not in columns
     assert "csrf_token" not in columns

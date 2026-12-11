@@ -1,7 +1,7 @@
 from sqlalchemy import CheckConstraint, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from trialscribe_db.base import (
+from app_db.base import (
     NAMING_CONVENTION,
     Base,
     OrganizationScopedMixin,
@@ -26,10 +26,10 @@ class FoundationTestRecord(
     label: Mapped[str] = mapped_column(String(100), nullable=False)
 
 
-def test_base_uses_trialscribe_schema_and_naming_convention() -> None:
+def test_base_uses_app_schema_and_naming_convention() -> None:
     table = FoundationTestRecord.__table__
 
-    assert table.schema == "trialscribe"
+    assert table.schema == "app"
     assert Base.metadata.naming_convention == NAMING_CONVENTION
     assert table.primary_key.name == "pk_foundation_test_records"
     assert next(iter(table.indexes)).name == "ix_foundation_test_records_label"

@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from trialscribe_user.api.app import app
+from user_service.api.app import app
 
 client = TestClient(app)
 

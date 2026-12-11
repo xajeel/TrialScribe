@@ -2,15 +2,15 @@ import asyncio
 from typing import Any
 from uuid import UUID
 
-from trialscribe_worker.config import WorkerSettings
-from trialscribe_worker.models.evidence_chunk import EvidenceChunk
-from trialscribe_worker.pipelines.provider_probe import provider_probe_pipeline
-from trialscribe_worker.providers.fake import FakeChatProvider, FakeEmbeddingProvider
-from trialscribe_worker.providers.gateway import MemoryUsageRecorder, ProviderGateway
-from trialscribe_worker.retrieval.chroma_index import ChromaIndex, EvidenceIndex
-from trialscribe_worker.services.job_runner import JobContext
-from trialscribe_worker.utils.enum import JobKind
-from trialscribe_worker.utils.exceptions import InvalidJobInputError, WorkerServiceError
+from worker_service.config import WorkerSettings
+from worker_service.models.evidence_chunk import EvidenceChunk
+from worker_service.pipelines.provider_probe import provider_probe_pipeline
+from worker_service.providers.fake import FakeChatProvider, FakeEmbeddingProvider
+from worker_service.providers.gateway import MemoryUsageRecorder, ProviderGateway
+from worker_service.retrieval.chroma_index import ChromaIndex, EvidenceIndex
+from worker_service.services.job_runner import JobContext
+from worker_service.utils.enum import JobKind
+from worker_service.utils.exceptions import InvalidJobInputError, WorkerServiceError
 
 ORGANIZATION_ID = UUID("00000000-0000-4000-8000-000000000601")
 ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000602")
@@ -123,7 +123,7 @@ def build_context(
     async def check_cancelled() -> None:
         checks["count"] += 1
         if checks["count"] in cancel_at:
-            from trialscribe_worker.utils.exceptions import JobCancelledError
+            from worker_service.utils.exceptions import JobCancelledError
 
             raise JobCancelledError
 
@@ -214,7 +214,7 @@ def test_provider_probe_fails_when_the_chunk_does_not_hydrate() -> None:
 
 
 def test_provider_probe_honours_cancel_between_steps() -> None:
-    from trialscribe_worker.utils.exceptions import JobCancelledError
+    from worker_service.utils.exceptions import JobCancelledError
 
     context = build_context(cancels=[2])
     try:

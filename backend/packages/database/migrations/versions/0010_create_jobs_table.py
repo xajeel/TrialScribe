@@ -78,30 +78,30 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["conversation_id", "organization_id"],
-            ["trialscribe.conversations.id", "trialscribe.conversations.organization_id"],
+            ["app.conversations.id", "app.conversations.organization_id"],
             name=op.f("fk_jobs_conversation_organization"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["organization_id"],
-            ["trialscribe.organizations.id"],
+            ["app.organizations.id"],
             name=op.f("fk_jobs_organization_id_organizations"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["requested_by_account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_jobs_requested_by_account_id_accounts"),
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_jobs")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_jobs_organization_status_created",
         "jobs",
         ["organization_id", "status", "created_at", "id"],
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -109,6 +109,6 @@ def downgrade() -> None:
     op.drop_index(
         "ix_jobs_organization_status_created",
         table_name="jobs",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("jobs", schema="trialscribe")
+    op.drop_table("jobs", schema="app")

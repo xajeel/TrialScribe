@@ -9,9 +9,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-import trialscribe_gateway.api.app as app_module
-from trialscribe_gateway.config import GatewaySettings
-from trialscribe_gateway.utils.exceptions import (
+import gateway.api.app as app_module
+from gateway.config import GatewaySettings
+from gateway.utils.exceptions import (
     UpstreamTimeoutError,
     UpstreamUnavailableError,
 )
@@ -36,8 +36,8 @@ def gateway_settings() -> GatewaySettings:
         gateway_upstream_write_timeout_seconds=62,
         gateway_upstream_pool_timeout_seconds=3,
         auth_jwt_public_key_b64=base64.b64encode(public_key).decode(),
-        auth_jwt_issuer="trialscribe-auth",
-        auth_jwt_audience="trialscribe-api",
+        auth_jwt_issuer="auth-service",
+        auth_jwt_audience="app-api",
         redis_url="redis://:test-password@localhost:6379/0",
     )
 

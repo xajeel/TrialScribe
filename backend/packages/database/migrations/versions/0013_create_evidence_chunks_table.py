@@ -63,18 +63,18 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["conversation_id", "organization_id"],
-            ["trialscribe.conversations.id", "trialscribe.conversations.organization_id"],
+            ["app.conversations.id", "app.conversations.organization_id"],
             name=op.f("fk_evidence_chunks_conversation_organization"),
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_evidence_chunks")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "ix_evidence_chunks_organization_conversation_id",
         "evidence_chunks",
         ["organization_id", "conversation_id", "id"],
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -82,6 +82,6 @@ def downgrade() -> None:
     op.drop_index(
         "ix_evidence_chunks_organization_conversation_id",
         table_name="evidence_chunks",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("evidence_chunks", schema="trialscribe")
+    op.drop_table("evidence_chunks", schema="app")

@@ -6,17 +6,17 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from trialscribe_ai.api import conversations as routes
-from trialscribe_ai.api.app import app
-from trialscribe_ai.api.dependencies import (
+from ai_engine.api import conversations as routes
+from ai_engine.api.app import app
+from ai_engine.api.dependencies import (
     get_current_account_id,
     get_current_organization_id,
     get_database_runtime,
     get_now,
 )
-from trialscribe_ai.models.conversation import Conversation
-from trialscribe_ai.models.conversation_message import ConversationMessage
-from trialscribe_ai.utils.exceptions import (
+from ai_engine.models.conversation import Conversation
+from ai_engine.models.conversation_message import ConversationMessage
+from ai_engine.utils.exceptions import (
     ConversationArchivedError,
     ConversationNotFoundError,
     ConversationPermissionDeniedError,
@@ -124,8 +124,8 @@ def test_trusted_headers_are_required_and_malformed_values_are_safe() -> None:
     malformed_account = client.get(
         "/conversations",
         headers={
-            "X-TrialScribe-Account-ID": "secret-not-a-uuid",
-            "X-TrialScribe-Organization-ID": str(ORGANIZATION_ID),
+            "X-Internal-Account-ID": "secret-not-a-uuid",
+            "X-Internal-Organization-ID": str(ORGANIZATION_ID),
         },
     )
 

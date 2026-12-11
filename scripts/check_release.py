@@ -17,7 +17,7 @@ COMMAND_TIMEOUT_SECONDS = 30.0
 COMPOSE_WAIT_SECONDS = 180.0
 RESTORE_WAIT_SECONDS = 180.0
 OUTPUT_CHARACTER_LIMIT = 4_000
-DUMP_NAME = "trialscribe-release.dump"
+DUMP_NAME = "app-release.dump"
 PROBE_TABLE = "release_restore_probe"
 DEFAULT_JOB_COUNT = 10
 DEFAULT_JOB_WAIT_SECONDS = 60.0
@@ -166,7 +166,7 @@ def postgres_sql(project: ComposeProject, sql: str) -> str:
         "-c",
         'exec psql -qAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" '
         '-d "$POSTGRES_DB" -c "$1"',
-        "trialscribe-release-check",
+        "app-release-check",
         sql,
     )
 
@@ -486,7 +486,7 @@ def run_test(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Check the Compose release stack")
-    parser.add_argument("--project-name", default="trialscribe-release")
+    parser.add_argument("--project-name", default="app-release")
     parser.add_argument("--compose-file", action="append", dest="compose_files")
     parser.add_argument(
         "--action",

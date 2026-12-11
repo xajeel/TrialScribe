@@ -12,10 +12,10 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
-import trialscribe_gateway.api.app as app_module
-from trialscribe_gateway.api.app import create_app
-from trialscribe_gateway.config import GatewaySettings
-from trialscribe_gateway.utils.constant import (
+import gateway.api.app as app_module
+from gateway.api.app import create_app
+from gateway.config import GatewaySettings
+from gateway.utils.constant import (
     INTERNAL_ACCOUNT_ID_HEADER,
     INTERNAL_ORGANIZATION_ID_HEADER,
     INVALID_AUTHENTICATION_DETAIL,
@@ -52,8 +52,8 @@ def gateway_settings_and_token() -> tuple[GatewaySettings, str]:
         gateway_upstream_write_timeout_seconds=60,
         gateway_upstream_pool_timeout_seconds=2,
         auth_jwt_public_key_b64=base64.b64encode(public_key).decode(),
-        auth_jwt_issuer="trialscribe-auth",
-        auth_jwt_audience="trialscribe-api",
+        auth_jwt_issuer="auth-service",
+        auth_jwt_audience="app-api",
         redis_url="redis://:test-password@localhost:6379/0",
     )
     now = datetime.now(UTC)

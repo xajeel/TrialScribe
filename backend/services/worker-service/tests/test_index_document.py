@@ -7,24 +7,24 @@ from uuid import UUID
 
 import pytest
 
-from trialscribe_worker.config import WorkerSettings
-from trialscribe_worker.models.source_document import SourceDocument
-from trialscribe_worker.pipelines.index_document import (
+from worker_service.config import WorkerSettings
+from worker_service.models.source_document import SourceDocument
+from worker_service.pipelines.index_document import (
     index_document_pipeline,
     run_index_document_job,
 )
-from trialscribe_worker.providers.fake import FakeChatProvider, FakeEmbeddingProvider, FakeFault
-from trialscribe_worker.providers.gateway import MemoryUsageRecorder, ProviderGateway
-from trialscribe_worker.retrieval.chroma_index import ChromaIndex, EvidenceIndex
-from trialscribe_worker.retrieval.retriever import ConversationRetriever
-from trialscribe_worker.services.job_runner import JobContext
-from trialscribe_worker.utils.constant import (
+from worker_service.providers.fake import FakeChatProvider, FakeEmbeddingProvider, FakeFault
+from worker_service.providers.gateway import MemoryUsageRecorder, ProviderGateway
+from worker_service.retrieval.chroma_index import ChromaIndex, EvidenceIndex
+from worker_service.retrieval.retriever import ConversationRetriever
+from worker_service.services.job_runner import JobContext
+from worker_service.utils.constant import (
     INDEX_DOCUMENT_PARAMETER,
     INDEX_EMPTY_TEXT_ERROR,
     INDEX_FAILED_ERROR,
 )
-from trialscribe_worker.utils.enum import JobKind, ProviderOutcome
-from trialscribe_worker.utils.exceptions import ProviderUnavailableError
+from worker_service.utils.enum import JobKind, ProviderOutcome
+from worker_service.utils.exceptions import ProviderUnavailableError
 
 _HELPERS = importlib.util.spec_from_file_location(
     "rag_index_evidence_helpers",
@@ -291,11 +291,11 @@ def test_last_attempt_failure_is_committed_after_sql_rollback(
             return chunks
 
     monkeypatch.setattr(
-        "trialscribe_worker.pipelines.index_document.SourceDocumentRepository",
+        "worker_service.pipelines.index_document.SourceDocumentRepository",
         BoundSources,
     )
     monkeypatch.setattr(
-        "trialscribe_worker.pipelines.index_document.EvidenceChunkRepository",
+        "worker_service.pipelines.index_document.EvidenceChunkRepository",
         BoundChunks,
     )
     embed = FakeEmbeddingProvider(

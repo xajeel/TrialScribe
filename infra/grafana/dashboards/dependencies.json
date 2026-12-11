@@ -1,6 +1,6 @@
 {
-  "uid": "trialscribe-dependencies",
-  "title": "TrialScribe dependencies",
+  "uid": "app-dependencies",
+  "title": "ClinQ dependencies",
   "schemaVersion": 39,
   "version": 1,
   "timezone": "browser",
@@ -41,7 +41,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(trialscribe_provider_calls_total{outcome=~\"timeout|error|circuit_open\"}[5m])) by (provider, operation)"
+          "expr": "sum(rate(app_provider_calls_total{outcome=~\"timeout|error|circuit_open\"}[5m])) by (provider, operation)"
         }
       ]
     }

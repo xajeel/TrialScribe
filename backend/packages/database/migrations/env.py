@@ -1,4 +1,4 @@
-"""Alembic environment for the shared TrialScribe database."""
+"""Alembic environment for the shared ClinQ Reports database."""
 
 from logging.config import fileConfig
 
@@ -6,8 +6,8 @@ from alembic import context
 from sqlalchemy import Connection, create_engine, text
 from sqlalchemy.pool import NullPool
 
-from trialscribe_db.base import Base
-from trialscribe_db.config import DatabaseSettings
+from app_db.base import Base
+from app_db.config import DatabaseSettings
 
 config = context.config
 if config.config_file_name is not None:

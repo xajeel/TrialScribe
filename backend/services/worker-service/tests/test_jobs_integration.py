@@ -9,35 +9,35 @@ import pytest
 from redis.asyncio import Redis
 from sqlalchemy import text
 
-from trialscribe_db.config import DatabaseSettings
-from trialscribe_db.runtime import DatabaseRuntime, create_database_runtime
-from trialscribe_events.config import EventBusSettings
-from trialscribe_events.consumer import EventConsumer
-from trialscribe_events.contracts.job import register_job_events
-from trialscribe_events.publisher import EventPublisher, create_event_publisher
-from trialscribe_events.outbox_relay import OutboxRelay
-from trialscribe_events.registry import EventRegistry
-from trialscribe_events.repositories.outbox import OutboxRepository
-from trialscribe_events.topics import ensure_topics
-from trialscribe_events.utils.constant import (
+from app_db.config import DatabaseSettings
+from app_db.runtime import DatabaseRuntime, create_database_runtime
+from app_events.config import EventBusSettings
+from app_events.consumer import EventConsumer
+from app_events.contracts.job import register_job_events
+from app_events.publisher import EventPublisher, create_event_publisher
+from app_events.outbox_relay import OutboxRelay
+from app_events.registry import EventRegistry
+from app_events.repositories.outbox import OutboxRepository
+from app_events.topics import ensure_topics
+from app_events.utils.constant import (
     JOB_EVENT_VERSION,
     JOB_REQUESTED_EVENT_TYPE,
 )
 
-from trialscribe_worker.config import WorkerRedisSettings, WorkerSettings
-from trialscribe_worker.pipelines.probe import probe_pipeline
-from trialscribe_worker.repositories.job_progress import JobProgressStore
-from trialscribe_worker.repositories.jobs import JobRepository
-from trialscribe_worker.schemas.job import JobCreateRequest
-from trialscribe_worker.services.job_runner import JobRunner
-from trialscribe_worker.services.jobs import JobService
-from trialscribe_worker.utils.enum import JobKind, JobStatus
-from trialscribe_worker.utils.exceptions import JobAttemptFailedError
+from worker_service.config import WorkerRedisSettings, WorkerSettings
+from worker_service.pipelines.probe import probe_pipeline
+from worker_service.repositories.job_progress import JobProgressStore
+from worker_service.repositories.jobs import JobRepository
+from worker_service.schemas.job import JobCreateRequest
+from worker_service.services.job_runner import JobRunner
+from worker_service.services.jobs import JobService
+from worker_service.utils.enum import JobKind, JobStatus
+from worker_service.utils.exceptions import JobAttemptFailedError
 
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        os.getenv("TRIALSCRIBE_JOBS_INTEGRATION") != "1",
+        os.getenv("APP_JOBS_INTEGRATION") != "1",
         reason="requires the isolated PostgreSQL, Redis, and Kafka test project",
     ),
 ]
@@ -53,7 +53,7 @@ def run_identifier() -> str:
 def event_settings(identifier: str, **overrides: Any) -> EventBusSettings:
     values: dict[str, Any] = {
         "bootstrap_servers": os.environ["EVENTS_BOOTSTRAP_SERVERS"],
-        "topic_prefix": f"trialscribe-jobs-{identifier}",
+        "topic_prefix": f"app-jobs-{identifier}",
         "client_id": f"jobs-it-{identifier}",
         "consumer_group": f"jobs-it-{identifier}",
         "topic_partitions": 1,
@@ -80,18 +80,18 @@ async def seed_tenant(runtime: DatabaseRuntime) -> Tenant:
     async with runtime.transaction() as session:
         await session.execute(
             text(
-                "INSERT INTO trialscribe.accounts (id, email, password_hash) "
+                "INSERT INTO app.accounts (id, email, password_hash) "
                 "VALUES (:id, :email, 'x')"
             ),
             {"id": tenant.account_id, "email": f"{tenant.account_id}@example.test"},
         )
         await session.execute(
-            text("INSERT INTO trialscribe.organizations (id, name) VALUES (:id, :name)"),
+            text("INSERT INTO app.organizations (id, name) VALUES (:id, :name)"),
             {"id": tenant.organization_id, "name": f"org-{tenant.organization_id.hex[:8]}"},
         )
         await session.execute(
             text(
-                "INSERT INTO trialscribe.conversations "
+                "INSERT INTO app.conversations "
                 "(id, organization_id, owner_account_id, title) "
                 "VALUES (:id, :organization_id, :account_id, 'integration')"
             ),
@@ -219,7 +219,7 @@ class Backbone:
                 await session.execute(
                     text(
                         "SELECT status, attempt, progress, error_code, started_at, "
-                        "finished_at FROM trialscribe.jobs WHERE id = :id"
+                        "finished_at FROM app.jobs WHERE id = :id"
                     ),
                     {"id": job_id},
                 )
@@ -230,7 +230,7 @@ class Backbone:
         async with self.runtime.transaction() as session:
             count = await session.scalar(
                 text(
-                    "SELECT count(*) FROM trialscribe.processed_events "
+                    "SELECT count(*) FROM app.processed_events "
                     "WHERE consumer_group = :group"
                 ),
                 {"group": self.settings.consumer_group},

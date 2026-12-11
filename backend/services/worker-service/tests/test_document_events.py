@@ -4,21 +4,21 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID, uuid4
 
-from trialscribe_events.contracts.document import DocumentDeleted, DocumentUploaded
-from trialscribe_events.envelope import EventEnvelope
-from trialscribe_worker.pipelines.document_events import (
+from app_events.contracts.document import DocumentDeleted, DocumentUploaded
+from app_events.envelope import EventEnvelope
+from worker_service.pipelines.document_events import (
     handle_document_deleted,
     handle_document_uploaded,
 )
-from trialscribe_worker.retrieval.chroma_index import ChromaIndex, EvidenceIndex
-from trialscribe_worker.schemas.job import JobCreateRequest
-from trialscribe_worker.utils.constant import (
+from worker_service.retrieval.chroma_index import ChromaIndex, EvidenceIndex
+from worker_service.schemas.job import JobCreateRequest
+from worker_service.utils.constant import (
     DEFAULT_EMBEDDING_DIMENSIONS,
     DEFAULT_EMBEDDING_MODEL,
     EVIDENCE_SOURCE_RESEARCH_DOCUMENT,
     INDEX_DOCUMENT_PARAMETER,
 )
-from trialscribe_worker.utils.enum import JobKind
+from worker_service.utils.enum import JobKind
 
 _HELPERS = importlib.util.spec_from_file_location(
     "rag_document_event_helpers",

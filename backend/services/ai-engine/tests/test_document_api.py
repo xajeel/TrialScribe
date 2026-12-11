@@ -7,19 +7,19 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from trialscribe_ai.api import documents as routes
-from trialscribe_ai.api.app import app
-from trialscribe_ai.api.dependencies import (
+from ai_engine.api import documents as routes
+from ai_engine.api.app import app
+from ai_engine.api.dependencies import (
     get_current_account_id,
     get_current_organization_id,
     get_database_runtime,
     get_now,
 )
-from trialscribe_ai.models.conversation import Conversation
-from trialscribe_ai.models.document import Document
-from trialscribe_ai.services.documents import DocumentService
-from trialscribe_ai.utils.constant import UNSUPPORTED_DOCUMENT_TYPE_DETAIL
-from trialscribe_ai.utils.exceptions import (
+from ai_engine.models.conversation import Conversation
+from ai_engine.models.document import Document
+from ai_engine.services.documents import DocumentService
+from ai_engine.utils.constant import UNSUPPORTED_DOCUMENT_TYPE_DETAIL
+from ai_engine.utils.exceptions import (
     DocumentNotFoundError,
     DocumentTooLargeError,
     EmptyDocumentError,
@@ -246,8 +246,8 @@ def test_trusted_headers_are_required_for_documents() -> None:
     malformed_account = client.get(
         f"/conversations/{CONVERSATION_ID}/documents",
         headers={
-            "X-TrialScribe-Account-ID": "secret-not-a-uuid",
-            "X-TrialScribe-Organization-ID": str(ORGANIZATION_ID),
+            "X-Internal-Account-ID": "secret-not-a-uuid",
+            "X-Internal-Organization-ID": str(ORGANIZATION_ID),
         },
     )
 

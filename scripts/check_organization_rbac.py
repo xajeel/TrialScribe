@@ -101,12 +101,12 @@ def ephemeral_environment() -> tuple[dict[str, str], tuple[str, ...]]:
     public_b64 = base64.b64encode(public_bytes).decode()
     values = {
         "AUTH_JWT_PUBLIC_KEY_B64": public_b64,
-        "AUTH_JWT_ISSUER": "trialscribe-auth-test",
-        "AUTH_JWT_AUDIENCE": "trialscribe-api-test",
+        "AUTH_JWT_ISSUER": "app-auth-test",
+        "AUTH_JWT_AUDIENCE": "app-api-test",
         "USER_INVITATION_TTL_SECONDS": "604800",
         "USER_INVITATION_ACCEPT_URL": "https://test.example/invitations/accept",
-        "TRIALSCRIBE_USER_INTEGRATION": "1",
-        "TRIALSCRIBE_USER_TEST_PRIVATE_KEY_B64": private_b64,
+        "APP_USER_INTEGRATION": "1",
+        "APP_USER_TEST_PRIVATE_KEY_B64": private_b64,
     }
     return values, (private_b64, public_b64)
 
@@ -139,7 +139,7 @@ def migrate(environment: dict[str, str], redactions: tuple[str, ...]) -> None:
             "run",
             "--frozen",
             "--package",
-            "trialscribe-database",
+            "app-database",
             "alembic",
             "-c",
             "packages/database/alembic.ini",
@@ -160,8 +160,8 @@ def run_phase(
 ) -> None:
     phase_environment = environment.copy()
     phase_environment.update(
-        TRIALSCRIBE_USER_PHASE=phase,
-        TRIALSCRIBE_USER_STATE_FILE=str(state_file),
+        APP_USER_PHASE=phase,
+        APP_USER_STATE_FILE=str(state_file),
     )
     run_command(
         [
@@ -169,7 +169,7 @@ def run_phase(
             "run",
             "--frozen",
             "--package",
-            "trialscribe-user",
+            "user-service",
             "pytest",
             INTEGRATION_TEST,
             "-q",
@@ -187,7 +187,7 @@ def run_checks(project: ComposeProject) -> None:
     environment.update(user_environment, DATABASE_URL=database_url)
     redactions = (*connection_redactions, *key_redactions)
 
-    with tempfile.TemporaryDirectory(prefix="trialscribe-user-test-") as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="app-user-test-") as temp_dir:
         state_file = Path(temp_dir) / "organization-state.json"
         migrate(environment, redactions)
         run_phase("prepare", state_file, environment, redactions)

@@ -1,13 +1,13 @@
 from datetime import date
 
-from trialscribe_worker.retrieval.web_allowlist import (
+from worker_service.retrieval.web_allowlist import (
     DEFAULT_ALLOWED_WEB_DOMAINS,
     canonical_url,
     format_web_passage,
     host_allowed,
     source_identity_for,
 )
-from trialscribe_worker.utils.constant import MAX_SOURCE_IDENTITY_LENGTH
+from worker_service.utils.constant import MAX_SOURCE_IDENTITY_LENGTH
 
 
 def test_required_hosts_are_on_the_default_list() -> None:

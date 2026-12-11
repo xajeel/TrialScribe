@@ -1,11 +1,11 @@
 from types import SimpleNamespace
 from uuid import UUID
 
-from trialscribe_worker.prompts.section_generation import (
+from worker_service.prompts.section_generation import (
     section_generation_messages,
     section_rewrite_messages,
 )
-from trialscribe_worker.utils.constant import GENERATE_MEMORY_TURN_LIMIT
+from worker_service.utils.constant import GENERATE_MEMORY_TURN_LIMIT
 
 CHUNK_ID = UUID("00000000-0000-4000-8000-000000000011")
 

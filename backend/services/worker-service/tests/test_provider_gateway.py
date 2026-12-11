@@ -4,12 +4,12 @@ from uuid import UUID, uuid4
 import pytest
 from prometheus_client import REGISTRY, generate_latest
 
-from trialscribe_worker.config import WorkerSettings
-from trialscribe_worker.providers.fake import FakeChatProvider, FakeEmbeddingProvider, FakeFault
-from trialscribe_worker.providers.gateway import MemoryUsageRecorder, ProviderGateway
-from trialscribe_worker.providers.types import ChatMessage, ChatRequest, EmbeddingRequest
-from trialscribe_worker.utils.enum import ProviderOutcome
-from trialscribe_worker.utils.exceptions import (
+from worker_service.config import WorkerSettings
+from worker_service.providers.fake import FakeChatProvider, FakeEmbeddingProvider, FakeFault
+from worker_service.providers.gateway import MemoryUsageRecorder, ProviderGateway
+from worker_service.providers.types import ChatMessage, ChatRequest, EmbeddingRequest
+from worker_service.utils.enum import ProviderOutcome
+from worker_service.utils.exceptions import (
     ProviderCircuitOpenError,
     ProviderTimeoutError,
     ProviderUnavailableError,
@@ -24,7 +24,7 @@ ACCOUNT_ID = UUID("00000000-0000-4000-8000-000000000204")
 def _provider_calls(provider: str, operation: str, outcome: str) -> float:
     return (
         REGISTRY.get_sample_value(
-            "trialscribe_provider_calls_total",
+            "app_provider_calls_total",
             {"provider": provider, "operation": operation, "outcome": outcome},
         )
         or 0.0

@@ -41,7 +41,7 @@ def upgrade() -> None:
             name=op.f("ck_organizations_name_length"),
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_organizations")),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_table(
         "organization_memberships",
@@ -56,13 +56,13 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["organization_id"],
-            ["trialscribe.organizations.id"],
+            ["app.organizations.id"],
             name=op.f("fk_organization_memberships_organization_id_organizations"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_organization_memberships_account_id_accounts"),
             ondelete="CASCADE",
         ),
@@ -72,19 +72,19 @@ def upgrade() -> None:
             "account_id",
             name=op.f("uq_organization_memberships_organization_id_account_id"),
         ),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         op.f("ix_organization_memberships_organization_id"),
         "organization_memberships",
         ["organization_id"],
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         op.f("ix_organization_memberships_account_id"),
         "organization_memberships",
         ["account_id"],
-        schema="trialscribe",
+        schema="app",
     )
     op.create_table(
         "organization_invitations",
@@ -104,13 +104,13 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(
             ["organization_id"],
-            ["trialscribe.organizations.id"],
+            ["app.organizations.id"],
             name=op.f("fk_organization_invitations_organization_id_organizations"),
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
             ["invited_by_account_id"],
-            ["trialscribe.accounts.id"],
+            ["app.accounts.id"],
             name=op.f("fk_organization_invitations_invited_by_account_id_accounts"),
             ondelete="CASCADE",
         ),
@@ -119,26 +119,26 @@ def upgrade() -> None:
             "token_hash",
             name=op.f("uq_organization_invitations_token_hash"),
         ),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         op.f("ix_organization_invitations_organization_id"),
         "organization_invitations",
         ["organization_id"],
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         op.f("ix_organization_invitations_invited_by_account_id"),
         "organization_invitations",
         ["invited_by_account_id"],
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         "uq_organization_invitations_pending_email",
         "organization_invitations",
         ["organization_id", "email"],
         unique=True,
-        schema="trialscribe",
+        schema="app",
         postgresql_where=sa.text("accepted_at IS NULL AND revoked_at IS NULL"),
     )
 
@@ -147,28 +147,28 @@ def downgrade() -> None:
     op.drop_index(
         "uq_organization_invitations_pending_email",
         table_name="organization_invitations",
-        schema="trialscribe",
+        schema="app",
     )
     op.drop_index(
         op.f("ix_organization_invitations_invited_by_account_id"),
         table_name="organization_invitations",
-        schema="trialscribe",
+        schema="app",
     )
     op.drop_index(
         op.f("ix_organization_invitations_organization_id"),
         table_name="organization_invitations",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("organization_invitations", schema="trialscribe")
+    op.drop_table("organization_invitations", schema="app")
     op.drop_index(
         op.f("ix_organization_memberships_account_id"),
         table_name="organization_memberships",
-        schema="trialscribe",
+        schema="app",
     )
     op.drop_index(
         op.f("ix_organization_memberships_organization_id"),
         table_name="organization_memberships",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("organization_memberships", schema="trialscribe")
-    op.drop_table("organizations", schema="trialscribe")
+    op.drop_table("organization_memberships", schema="app")
+    op.drop_table("organizations", schema="app")

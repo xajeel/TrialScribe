@@ -11,10 +11,10 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-import trialscribe_gateway.api.app as app_module
-from trialscribe_gateway.config import GatewaySettings
-from trialscribe_gateway.security.rate_limit import GatewayRateLimiter
-from trialscribe_gateway.utils.constant import (
+import gateway.api.app as app_module
+from gateway.config import GatewaySettings
+from gateway.security.rate_limit import GatewayRateLimiter
+from gateway.utils.constant import (
     RATE_LIMIT_FAMILY_API,
     RATE_LIMIT_FAMILY_AUTH,
     SERVICE_UNAVAILABLE_DETAIL,
@@ -89,8 +89,8 @@ def gateway_settings(**overrides: object) -> GatewaySettings:
         "gateway_upstream_write_timeout_seconds": 60,
         "gateway_upstream_pool_timeout_seconds": 2,
         "auth_jwt_public_key_b64": base64.b64encode(public_key).decode(),
-        "auth_jwt_issuer": "trialscribe-auth",
-        "auth_jwt_audience": "trialscribe-api",
+        "auth_jwt_issuer": "auth-service",
+        "auth_jwt_audience": "app-api",
         "gateway_rate_limit_hmac_secret": HMAC_SECRET,
         "redis_url": "redis://:test-password@localhost:6379/0",
     }
@@ -192,7 +192,7 @@ def test_auth_login_returns_safe_429_without_hmac_digest(
     assert limited.json() == {"detail": TOO_MANY_REQUESTS_DETAIL}
     assert limited.headers["retry-after"].isdigit()
     assert digest not in limited.text
-    assert "trialscribe:gateway:rl:" not in limited.text
+    assert "app:gateway:rl:" not in limited.text
 
 
 def test_redis_failure_fails_closed_with_safe_503(

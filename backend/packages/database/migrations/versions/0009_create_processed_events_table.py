@@ -43,13 +43,13 @@ def upgrade() -> None:
             "event_id",
             name=op.f("pk_processed_events"),
         ),
-        schema="trialscribe",
+        schema="app",
     )
     op.create_index(
         op.f("ix_processed_events_created_at"),
         "processed_events",
         ["created_at"],
-        schema="trialscribe",
+        schema="app",
     )
 
 
@@ -57,6 +57,6 @@ def downgrade() -> None:
     op.drop_index(
         op.f("ix_processed_events_created_at"),
         table_name="processed_events",
-        schema="trialscribe",
+        schema="app",
     )
-    op.drop_table("processed_events", schema="trialscribe")
+    op.drop_table("processed_events", schema="app")

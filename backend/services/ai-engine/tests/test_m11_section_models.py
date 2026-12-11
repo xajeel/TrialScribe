@@ -1,12 +1,12 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from trialscribe_ai.models import M11Section, M11SectionRevision
-from trialscribe_ai.schemas.m11_section import (
+from ai_engine.models import M11Section, M11SectionRevision
+from ai_engine.schemas.m11_section import (
     M11SectionResponse,
     M11SectionRevisionResponse,
 )
-from trialscribe_ai.utils.enum import M11RevisionAction
+from ai_engine.utils.enum import M11RevisionAction
 
 
 def constraint_names(model: type[object]) -> set[str]:

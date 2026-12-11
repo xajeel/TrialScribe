@@ -56,8 +56,8 @@ class CapturedProcess:
 SERVICES = (
     Service(
         label="gateway",
-        package="trialscribe-gateway",
-        application="trialscribe_gateway.api.app:app",
+        package="api-gateway",
+        application="gateway.api.app:app",
         service_name="api-gateway",
         version="0.1.0",
         port_key="GATEWAY_PORT",
@@ -65,8 +65,8 @@ SERVICES = (
     ),
     Service(
         label="auth",
-        package="trialscribe-auth",
-        application="trialscribe_auth.api.app:app",
+        package="auth-service",
+        application="auth_service.api.app:app",
         service_name="auth-service",
         version="0.1.0",
         port_key="AUTH_PORT",
@@ -74,8 +74,8 @@ SERVICES = (
     ),
     Service(
         label="user",
-        package="trialscribe-user",
-        application="trialscribe_user.api.app:app",
+        package="user-service",
+        application="user_service.api.app:app",
         service_name="user-service",
         version="0.1.0",
         port_key="USER_PORT",
@@ -83,8 +83,8 @@ SERVICES = (
     ),
     Service(
         label="ai",
-        package="trialscribe-ai",
-        application="trialscribe_ai.api.app:app",
+        package="ai-engine",
+        application="ai_engine.api.app:app",
         service_name="ai-engine",
         version="2.0.0",
         port_key="AI_PORT",
@@ -92,8 +92,8 @@ SERVICES = (
     ),
     Service(
         label="worker",
-        package="trialscribe-worker",
-        application="trialscribe_worker.api.app:app",
+        package="worker-service",
+        application="worker_service.api.app:app",
         service_name="worker-service",
         version="0.1.0",
         port_key="WORKER_PORT",

@@ -4,7 +4,7 @@
 Reads the artifacts infra/stress/seed_stress_corpus.py, the infra/stress/stress.js
 run, infra/stress/run_fault_scenario.py, and infra/stress/sample_resources.sh produce,
 plus a queue-drain series read directly from Prometheus (already scraping
-trialscribe_jobs_total per feature 25 — this script does not add new
+app_jobs_total per feature 25 — this script does not add new
 instrumentation). Colors follow the validated default palette in the
 dataviz skill: fixed categorical order, status colors reserved for
 pass/fail state, one hue light->dark for ordered magnitude, one axis per
@@ -274,14 +274,14 @@ def chart_queue_drain(
         return
     succeeded = prometheus_query_range(
         prometheus_url,
-        'trialscribe_jobs_total{kind="index_document",outcome="succeeded"}',
+        'app_jobs_total{kind="index_document",outcome="succeeded"}',
         started - 5,
         end_time,
         "10s",
     )
     failed = prometheus_query_range(
         prometheus_url,
-        'trialscribe_jobs_total{kind="index_document",outcome="failed"}',
+        'app_jobs_total{kind="index_document",outcome="failed"}',
         started - 5,
         end_time,
         "10s",

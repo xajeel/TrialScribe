@@ -6,7 +6,7 @@ exercises the same bulk paths the roadmap's 1M-document target would use —
 account registration, organization creation, conversation creation, and
 document upload — without ever calling a real provider. Every document goes
 through the real HTTP API, so the worker's existing chunk -> embed -> store
-pipeline (trialscribe_worker.pipelines.index_document, which already batches
+pipeline (worker_service.pipelines.index_document, which already batches
 through EvidenceChunkRepository.add_many and ChromaIndex.upsert_many) does the
 actual bulk indexing; this script does not re-implement it.
 
@@ -14,11 +14,11 @@ Run against an already-started release stack (see scripts.sh release up),
 with the load overlay applied so gateway rate limits do not throttle a single
 generator host standing in for many accounts:
 
-    docker compose --env-file .env -p trialscribe-release \\
+    docker compose --env-file .env -p app-release \\
       -f docker-compose.yml -f infra/release/compose.yml -f infra/release/load.yml \\
       --profile infrastructure --profile release up -d --wait
 
-    uv run --frozen --package trialscribe-worker \\
+    uv run --frozen --package worker-service \\
       python infra/stress/seed_stress_corpus.py --accounts 150 --conversations-per-org 4 \\
       --documents-per-conversation 3 --out infra/stress/results/seed-summary.json
 """
@@ -96,7 +96,7 @@ def synthetic_research_document(rng: random.Random, index: int, min_chars: int, 
 def synthetic_trial_data(rng: random.Random, index: int, min_chars: int, max_chars: int) -> bytes:
     """Build a small JSON object the worker's trial-data extractor recognizes.
 
-    trialscribe_worker.retrieval.extraction._flatten_trial reads these field
+    worker_service.retrieval.extraction._flatten_trial reads these field
     names; filling them (rather than an arbitrary JSON blob) exercises the
     same flatten-to-text path a real uploaded trial record would.
     """
